@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>弧印 · 持久签收</title>
+  <link rel="stylesheet" href="/ui/base.css">
+  <link rel="stylesheet" href="/ui/desk.css">
+  <link rel="stylesheet" href="/ui/tables.css">
+  <script type="module" src="/ui/main.js"></script>
+</head>
+<body>
+<header class="mast">
+  <div class="identity"><span class="mark" aria-hidden="true">⌁</span><div><h1>弧印</h1><p>持久写入签收服务</p></div></div>
+  <div class="live"><span id="connection">正在连接</span><span id="process"></span></div>
+</header>
+<main>
+  <section class="overview" aria-labelledby="intake-title">
+    <div><h2 id="intake-title">写道现场</h2><p id="worker">读取同步线程状态</p></div>
+    <div id="lanes" class="lanes"></div>
+  </section>
+  <div class="desk">
+    <section aria-labelledby="submit-title">
+      <div class="section-heading"><h2 id="submit-title">提交与查签</h2><label>当前写道<select id="lane" aria-label="当前写道"></select></label></div>
+      <form id="write" class="stack">
+        <label>幂等键<input id="key" value="build-301" required maxlength="64" pattern="[a-zA-Z0-9][a-zA-Z0-9._\-]{0,63}"></label>
+        <label>事件内容<textarea id="text" rows="3" required>构建节点完成分片校验</textarea></label>
+        <div class="actions"><button type="submit">追加并等待签收</button><button type="button" class="secondary" id="lookup">按键查签</button></div>
+      </form>
+      <p class="result" id="write-result" role="status">等候提交</p>
+    </section>
+    <section aria-labelledby="policy-title">
+      <div class="section-heading"><h2 id="policy-title">现场合并策略</h2><span class="tag" id="generation">代次 …</span></div>
+      <form id="policy" class="stack">
+        <div class="fields"><label>每组上限<input type="number" name="group" min="1" max="64" required></label>
+        <label>等待毫秒<input type="number" name="hold_ms" min="0" max="180" required></label>
+        <label>每道在途上限<input type="number" name="pending_limit" min="1" max="128" required></label></div>
+        <div class="actions"><button type="button" class="secondary" id="preview">预检</button><button type="submit">发布策略</button></div>
+        <div class="actions"><label>历史代次<select id="restore"></select></label><button type="button" class="secondary" id="restore-button">复原</button></div>
+      </form>
+      <p class="result" id="policy-result" role="status">代次核对后可在线发布</p>
+    </section>
+  </div>
+  <section aria-labelledby="feed-title">
+    <div class="section-heading"><h2 id="feed-title">已确认记录</h2><div class="actions"><label>从位置后读<input id="cursor" type="number" min="0" value="0"></label><button class="secondary" id="read">领取一页</button><button class="secondary" id="next">继续读</button></div></div>
+    <p class="caption" role="status" id="feed-info">选择写道后领取</p>
+    <div class="scroll"><table><thead><tr><th scope="col">位置</th><th scope="col">幂等键</th><th scope="col">事件内容</th><th scope="col">摘要</th></tr></thead><tbody id="feed-body"></tbody></table></div>
+  </section>
+  <section aria-labelledby="flush-title">
+    <div class="section-heading"><h2 id="flush-title">刷盘记录</h2><button class="secondary" id="sample">取进程 I/O 样本</button></div>
+    <p class="caption" id="io" role="status">尚未取样</p>
+    <div class="scroll"><table><thead><tr><th scope="col">组号</th><th scope="col">写道</th><th scope="col">策略代次</th><th scope="col">位置</th><th scope="col">组内条数</th><th scope="col">最早入队至签收</th><th scope="col">同步耗时</th><th scope="col">结果</th></tr></thead><tbody id="flush-body"></tbody></table></div>
+  </section>
+</main>
+</body>
+</html>

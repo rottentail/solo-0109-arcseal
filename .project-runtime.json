@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "language": "Python",
+  "frontend": "HTML, CSS, JavaScript",
+  "project_shape": "fullstack",
+  "source_extensions": [
+    ".py",
+    ".html",
+    ".css",
+    ".js"
+  ],
+  "testing": "deferred",
+  "build_command": "python3 -m compileall -q arcseal examples",
+  "workflow_checks": [
+    {
+      "workflow_id": "append",
+      "command": "python3 examples/walkthrough.py append"
+    },
+    {
+      "workflow_id": "retry",
+      "command": "python3 examples/walkthrough.py retry"
+    },
+    {
+      "workflow_id": "receipt",
+      "command": "python3 examples/walkthrough.py receipt"
+    },
+    {
+      "workflow_id": "feed",
+      "command": "python3 examples/walkthrough.py feed"
+    },
+    {
+      "workflow_id": "gate",
+      "command": "python3 examples/walkthrough.py gate"
+    },
+    {
+      "workflow_id": "preview",
+      "command": "python3 examples/walkthrough.py preview"
+    },
+    {
+      "workflow_id": "publish",
+      "command": "python3 examples/walkthrough.py publish"
+    },
+    {
+      "workflow_id": "restore",
+      "command": "python3 examples/walkthrough.py restore"
+    },
+    {
+      "workflow_id": "proc",
+      "command": "python3 examples/walkthrough.py proc"
+    },
+    {
+      "workflow_id": "flushes",
+      "command": "python3 examples/walkthrough.py flushes"
+    },
+    {
+      "workflow_id": "reopen",
+      "command": "python3 examples/walkthrough.py reopen"
+    },
+    {
+      "workflow_id": "web",
+      "command": "python3 examples/walkthrough.py web"
+    }
+  ]
+}

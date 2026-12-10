@@ -1,0 +1,340 @@
+{
+  "schema_version": 1,
+  "project_name": "solo-0109-arcseal",
+  "project_shape": "fullstack",
+  "modules": [
+    {
+      "id": "transport",
+      "purpose": "HTTP 正规化、查询与 JSON 响应",
+      "paths": [
+        "arcseal/server.py",
+        "arcseal/httpio.py",
+        "arcseal/routes.py",
+        "arcseal/query.py",
+        "arcseal/inputs.py",
+        "arcseal/errors.py",
+        "arcseal/__main__.py"
+      ]
+    },
+    {
+      "id": "desk",
+      "purpose": "浏览器写道、策略、已确认记录及样本",
+      "paths": [
+        "arcseal/static.py",
+        "web/index.html",
+        "web/main.js",
+        "web/client.js",
+        "web/intake.js",
+        "web/policy.js",
+        "web/evidence.js",
+        "web/base.css",
+        "web/desk.css",
+        "web/tables.css"
+      ]
+    },
+    {
+      "id": "control",
+      "purpose": "服务负责同步锁下的接纳、策略和观测边界",
+      "paths": [
+        "arcseal/service.py"
+      ]
+    },
+    {
+      "id": "admission",
+      "purpose": "按键判定重投、额度与门代次，登记待确认身份",
+      "paths": [
+        "arcseal/admission.py",
+        "arcseal/pending.py",
+        "arcseal/gate.py",
+        "arcseal/lanes.py"
+      ]
+    },
+    {
+      "id": "policy",
+      "purpose": "解析合并参数与变更代次，保留可复原策略",
+      "paths": [
+        "arcseal/policies.py"
+      ]
+    },
+    {
+      "id": "grouping",
+      "purpose": "选择写道，固定合并时机并驱动同步",
+      "paths": [
+        "arcseal/grouping.py",
+        "arcseal/worker.py"
+      ]
+    },
+    {
+      "id": "persistence",
+      "purpose": "持有卷与写道文件，写组刷盘、重读并复核帧",
+      "paths": [
+        "arcseal/volume.py",
+        "arcseal/framing.py",
+        "arcseal/recovery.py"
+      ]
+    },
+    {
+      "id": "confirmation",
+      "purpose": "持久化结果归并到连续前缀，终结等待者",
+      "paths": [
+        "arcseal/settle.py",
+        "arcseal/records.py"
+      ]
+    },
+    {
+      "id": "readback",
+      "purpose": "读取确认尾和按键签收",
+      "paths": [
+        "arcseal/reads.py"
+      ]
+    },
+    {
+      "id": "observation",
+      "purpose": "维护刷盘历史和进程身份及采样",
+      "paths": [
+        "arcseal/flushlog.py",
+        "arcseal/procview.py"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "append",
+      "name": "追加并确认",
+      "entry": "POST /arc/lanes/{lane}/append",
+      "success": "同步介质后发来连续位置及内容摘要",
+      "failure": "正文超出单条字节上限仍占位",
+      "steps": [
+        "校验键与 UTF-8 内容，接纳或明确拒绝",
+        "同步介质后发来连续位置及内容摘要"
+      ],
+      "module_ids": [
+        "transport",
+        "control",
+        "admission",
+        "grouping",
+        "persistence",
+        "confirmation"
+      ],
+      "verification": "python3 examples/walkthrough.py append"
+    },
+    {
+      "id": "retry",
+      "name": "按原键重投",
+      "entry": "POST /arc/lanes/{lane}/append",
+      "success": "同值重投取同一签收，不同值拒绝",
+      "failure": "原位置被更改或新增重复位置",
+      "steps": [
+        "依写道在册键与文本匹配",
+        "同值重投取同一签收，不同值拒绝"
+      ],
+      "module_ids": [
+        "transport",
+        "control",
+        "admission",
+        "confirmation"
+      ],
+      "verification": "python3 examples/walkthrough.py retry"
+    },
+    {
+      "id": "receipt",
+      "name": "按键查签",
+      "entry": "GET /arc/lanes/{lane}/receipt?key=…",
+      "success": "给出等待状态或原位置",
+      "failure": "待确认记录提前作为持久记录交付",
+      "steps": [
+        "区分待确认和已确认键",
+        "给出等待状态或原位置"
+      ],
+      "module_ids": [
+        "transport",
+        "control",
+        "admission",
+        "readback",
+        "confirmation"
+      ],
+      "verification": "python3 examples/walkthrough.py receipt"
+    },
+    {
+      "id": "feed",
+      "name": "顺序领取",
+      "entry": "GET /arc/lanes/{lane}/feed?after=…",
+      "success": "返回连续页、下次位置和观察尾",
+      "failure": "未来位置当作已接续位置",
+      "steps": [
+        "检查位置与确认尾的关系",
+        "返回连续页、下次位置和观察尾"
+      ],
+      "module_ids": [
+        "transport",
+        "control",
+        "readback",
+        "confirmation"
+      ],
+      "verification": "python3 examples/walkthrough.py feed"
+    },
+    {
+      "id": "gate",
+      "name": "停接排空",
+      "entry": "POST /arc/lanes/{lane}/gate",
+      "success": "原先接纳的记录仍完成，读取并查签",
+      "failure": "切门丢弃存量或接受新键",
+      "steps": [
+        "按门代次修改接纳资格",
+        "原先接纳的记录仍完成，读取并查签"
+      ],
+      "module_ids": [
+        "transport",
+        "control",
+        "admission",
+        "grouping",
+        "confirmation"
+      ],
+      "verification": "python3 examples/walkthrough.py gate"
+    },
+    {
+      "id": "preview",
+      "name": "调档预检",
+      "entry": "POST /arc/policy/preview",
+      "success": "同一观察中显示各道在途，现场策略不变",
+      "failure": "无效组大小进入候选或预检直接改变现场",
+      "steps": [
+        "绑定当前代次和拟定上限",
+        "同一观察中显示各道在途，现场策略不变"
+      ],
+      "module_ids": [
+        "transport",
+        "control",
+        "policy",
+        "admission"
+      ],
+      "verification": "python3 examples/walkthrough.py preview"
+    },
+    {
+      "id": "publish",
+      "name": "在线发布",
+      "entry": "POST /arc/policy/publish",
+      "success": "现行值更新，已开组按原代次收尾",
+      "failure": "开组在同步前无条件换挡",
+      "steps": [
+        "比较现行代次及已有开组",
+        "现行值更新，已开组按原代次收尾"
+      ],
+      "module_ids": [
+        "transport",
+        "control",
+        "policy",
+        "grouping",
+        "observation"
+      ],
+      "verification": "python3 examples/walkthrough.py publish"
+    },
+    {
+      "id": "restore",
+      "name": "复原配置",
+      "entry": "POST /arc/policy/restore",
+      "success": "恢复参数同时递增代次",
+      "failure": "旧请求覆盖新的现场代次",
+      "steps": [
+        "查历史目标并匹配现行代次",
+        "恢复参数同时递增代次"
+      ],
+      "module_ids": [
+        "transport",
+        "control",
+        "policy",
+        "grouping"
+      ],
+      "verification": "python3 examples/walkthrough.py restore"
+    },
+    {
+      "id": "proc",
+      "name": "取进程 I/O 样本",
+      "entry": "GET /arc/proc",
+      "success": "提供累计 IO 与单调时间供对照",
+      "failure": "错把另一个进程的累计值作本进程差",
+      "steps": [
+        "以进程实例标识关联任意两次同期样本",
+        "提供累计 IO 与单调时间供对照"
+      ],
+      "module_ids": [
+        "transport",
+        "control",
+        "observation",
+        "persistence"
+      ],
+      "verification": "python3 examples/walkthrough.py proc"
+    },
+    {
+      "id": "flushes",
+      "name": "按组号翻看同步证据",
+      "entry": "GET /arc/flushes?after=…",
+      "success": "返回刷盘组、位置及超出留存的标志",
+      "failure": "过期游标得到没有缺口标志的空页",
+      "steps": [
+        "按绝对刷盘序号划过窗口",
+        "返回刷盘组、位置及超出留存的标志"
+      ],
+      "module_ids": [
+        "transport",
+        "control",
+        "observation",
+        "grouping",
+        "confirmation"
+      ],
+      "verification": "python3 examples/walkthrough.py flushes"
+    },
+    {
+      "id": "reopen",
+      "name": "打开旧卷核对签收",
+      "entry": "python3 -m arcseal --volume PATH",
+      "success": "原位置与键恢复，后续继续追加",
+      "failure": "短尾混入前缀或下次追加跳位",
+      "steps": [
+        "独占卷并重读分组帧，识别末尾未完成数据",
+        "原位置与键恢复，后续继续追加"
+      ],
+      "module_ids": [
+        "persistence",
+        "control",
+        "readback",
+        "confirmation"
+      ],
+      "verification": "python3 examples/walkthrough.py reopen"
+    },
+    {
+      "id": "web",
+      "name": "在签收工作面联看写道和策略",
+      "entry": "GET /",
+      "success": "页面工作流使用相同的确认与代次",
+      "failure": "临时断连仍显示在线且不可辨认进程变化",
+      "steps": [
+        "加载同源资源，连通现场状态及写道",
+        "页面工作流使用相同的确认与代次"
+      ],
+      "module_ids": [
+        "transport",
+        "desk",
+        "control",
+        "observation"
+      ],
+      "verification": "python3 examples/walkthrough.py web"
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "组提交",
+      "幂等重投",
+      "状态机",
+      "确认前缀",
+      "停接排空",
+      "参数校验",
+      "热策略代次",
+      "在线复原",
+      "单调时间",
+      "有界历史",
+      "短尾恢复",
+      "状态轮询"
+    ]
+  }
+}
