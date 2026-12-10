@@ -124,7 +124,13 @@
     },
     "maximum_project_prompts": 10,
     "minimum_active_prompts": {},
-    "minimum_anchors": {},
+    "minimum_anchors": {
+      "功能开发": 15,
+      "功能优化": 15,
+      "代码重构": 15,
+      "质量保障": 15,
+      "问题排查与诊断": 15
+    },
     "capacity_floor": {
       "modules": 8,
       "workflows": 10,
@@ -133,7 +139,14 @@
       "state_machines": 5,
       "extension_seams": 12,
       "tension_points": 10
-    }
+    },
+    "planned_output_types": [
+      "功能开发",
+      "功能优化",
+      "代码重构",
+      "质量保障",
+      "问题排查与诊断"
+    ]
   },
   "entities": [
     {
@@ -1016,6 +1029,1707 @@
           "arcseal/reads.py",
           "arcseal/recovery.py",
           "arcseal/procview.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "read-projection",
+      "task_type": "功能开发",
+      "capability_family": "lineage",
+      "subject": "只传摘要的核对页",
+      "state": "确认前缀同时保存正文和正文摘要",
+      "invariant": "道内光标仍按真实位置推进",
+      "observable": "以轻载页面判断缺失键，回到完整页可复核正文",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "feed"
+      ],
+      "source_anchors": [
+        "arcseal/reads.py",
+        "arcseal/records.py",
+        "arcseal/routes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/reads.py",
+          "arcseal/records.py",
+          "arcseal/routes.py"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "feed"
+    },
+    {
+      "id": "key-bundle-check",
+      "task_type": "功能开发",
+      "capability_family": "snapshot_consistency",
+      "subject": "批量核对签收",
+      "state": "同样的键可在不同道有不同状态",
+      "invariant": "持久、待确认和未见三类不互相替代",
+      "observable": "一批跨道客户端键得到可回填的签收矩阵",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "receipt"
+      ],
+      "source_anchors": [
+        "arcseal/reads.py",
+        "arcseal/lanes.py",
+        "arcseal/service.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/reads.py",
+          "arcseal/lanes.py",
+          "arcseal/service.py"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "receipt"
+    },
+    {
+      "id": "quota-advice",
+      "task_type": "功能开发",
+      "capability_family": "capacity",
+      "subject": "写道新键预算查询",
+      "state": "在途与终身行数同时限制接纳",
+      "invariant": "估算不预留名额，重投继续独立匹配",
+      "observable": "创建者可以把下一批条数分配到可接纳道",
+      "primary_mechanism": "capacity",
+      "workflow_ids": [
+        "append"
+      ],
+      "source_anchors": [
+        "arcseal/admission.py",
+        "arcseal/policies.py",
+        "arcseal/gate.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/admission.py",
+          "arcseal/policies.py",
+          "arcseal/gate.py"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "append"
+    },
+    {
+      "id": "historical-proof",
+      "task_type": "功能开发",
+      "capability_family": "versioning_audit",
+      "subject": "封存卷签收核查工具",
+      "state": "完整组帧和可能存在的短尾",
+      "invariant": "复核保全原始介质并标示无法下结论的位置",
+      "observable": "离线产生按道按位置对应的证据清单",
+      "primary_mechanism": "versioning_audit",
+      "workflow_ids": [
+        "reopen"
+      ],
+      "source_anchors": [
+        "arcseal/recovery.py",
+        "arcseal/framing.py",
+        "arcseal/records.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/recovery.py",
+          "arcseal/framing.py",
+          "arcseal/records.py"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "reopen"
+    },
+    {
+      "id": "sample-delta",
+      "task_type": "功能开发",
+      "capability_family": "lineage",
+      "subject": "双采样窗口的 I/O 增量",
+      "state": "进程 I/O 计数累计，重启时实例标识更换",
+      "invariant": "同实例单调时刻才可产生差值",
+      "observable": "值班员拿两次样本得可归属的增量或明确拒绝",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "proc"
+      ],
+      "source_anchors": [
+        "arcseal/procview.py",
+        "arcseal/service.py",
+        "arcseal/routes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/procview.py",
+          "arcseal/service.py",
+          "arcseal/routes.py"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "proc"
+    },
+    {
+      "id": "flush-decision",
+      "task_type": "功能开发",
+      "capability_family": "lineage",
+      "subject": "从签收反查刷盘证明",
+      "state": "有界组环先丢失历史，确认前缀仍在",
+      "invariant": "窗口外的证明可缺失，已确认数据仍有效",
+      "observable": "输入位置得到确定组号或证据过期的结果",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "flushes"
+      ],
+      "source_anchors": [
+        "arcseal/flushlog.py",
+        "arcseal/reads.py",
+        "arcseal/routes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/flushlog.py",
+          "arcseal/reads.py",
+          "arcseal/routes.py"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "flushes"
+    },
+    {
+      "id": "gate-handoff-ticket",
+      "task_type": "功能开发",
+      "capability_family": "state_machine",
+      "subject": "带原代次的接班凭据",
+      "state": "停接到已关闭跨越若干次确认处理",
+      "invariant": "过时凭据不能改变当前接班人的接纳权",
+      "observable": "值班员能核对本次关门并把确认尾交接出去",
+      "primary_mechanism": "state_machine",
+      "workflow_ids": [
+        "gate"
+      ],
+      "source_anchors": [
+        "arcseal/gate.py",
+        "arcseal/lanes.py",
+        "arcseal/service.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/gate.py",
+          "arcseal/lanes.py",
+          "arcseal/service.py"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "gate"
+    },
+    {
+      "id": "policy-rehearsal",
+      "task_type": "功能开发",
+      "capability_family": "policy_rules",
+      "subject": "候选并发额度影响计算",
+      "state": "现有快照含多道在途与候选设置",
+      "invariant": "计算仅解释当前样本，不改变配置或待办",
+      "observable": "在预检报告中指出哪道暂时无新增名额及恢复阈值",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "preview"
+      ],
+      "source_anchors": [
+        "arcseal/policies.py",
+        "arcseal/lanes.py",
+        "arcseal/grouping.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/policies.py",
+          "arcseal/lanes.py",
+          "arcseal/grouping.py"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "preview"
+    },
+    {
+      "id": "restore-receipt",
+      "task_type": "功能开发",
+      "capability_family": "lineage",
+      "subject": "在线复原的可核证凭据",
+      "state": "历史参数可复用，新代次会产生新刷盘组",
+      "invariant": "相同参数的历史代次仍是不同操作",
+      "observable": "按复原动作跟踪首个使用新代次的持久组",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "restore"
+      ],
+      "source_anchors": [
+        "arcseal/policies.py",
+        "arcseal/worker.py",
+        "arcseal/flushlog.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/policies.py",
+          "arcseal/worker.py",
+          "arcseal/flushlog.py"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "restore"
+    },
+    {
+      "id": "required-confirm",
+      "task_type": "功能开发",
+      "capability_family": "time_semantics",
+      "subject": "仅等具体签收版本的客户端查询",
+      "state": "待确认原键可能完成也可能结果未定",
+      "invariant": "查询有自己的等待预算，不新接纳键",
+      "observable": "用户用原键得到最终回执、未定或还在等待",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "retry"
+      ],
+      "source_anchors": [
+        "arcseal/admission.py",
+        "arcseal/pending.py",
+        "arcseal/reads.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/admission.py",
+          "arcseal/pending.py",
+          "arcseal/reads.py"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "retry"
+    },
+    {
+      "id": "desk-export",
+      "task_type": "功能开发",
+      "capability_family": "export_freeze",
+      "subject": "在线交班证据导出",
+      "state": "工作面从不同端点独立取样并显示进程",
+      "invariant": "让导出者知道证据异步或历史有缺口",
+      "observable": "同一交班件包含可核查的写道状态与观测区间",
+      "primary_mechanism": "export_freeze",
+      "workflow_ids": [
+        "web"
+      ],
+      "source_anchors": [
+        "arcseal/static.py",
+        "arcseal/routes.py",
+        "arcseal/flushlog.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/static.py",
+          "arcseal/routes.py",
+          "arcseal/flushlog.py"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "web"
+    },
+    {
+      "id": "retry-no-body-echo",
+      "task_type": "功能优化",
+      "capability_family": "resource_lifecycle",
+      "subject": "长正文原键重放的资源占用",
+      "state": "完整请求仍需校验并区分相同和异文",
+      "invariant": "降低重复请求的额外分配，结果保持字节级一致",
+      "observable": "重放风暴中保持小请求可响应和准确冲突判断",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "retry"
+      ],
+      "source_anchors": [
+        "arcseal/admission.py",
+        "arcseal/httpio.py",
+        "arcseal/records.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/admission.py",
+          "arcseal/httpio.py",
+          "arcseal/records.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "feed-wire-budget",
+      "task_type": "功能优化",
+      "capability_family": "snapshot_consistency",
+      "subject": "按序领页的传输字节预算",
+      "state": "一条正文大小易受 JSON 转义影响",
+      "invariant": "在预算内推进真实位置并给大单条明确信号",
+      "observable": "接收客户端可在固定字节包络下连续领取",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "feed"
+      ],
+      "source_anchors": [
+        "arcseal/reads.py",
+        "arcseal/records.py",
+        "arcseal/httpio.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/reads.py",
+          "arcseal/records.py",
+          "arcseal/httpio.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "archival-replay-open",
+      "task_type": "功能优化",
+      "capability_family": "recovery_rollback",
+      "subject": "大卷启动复核耗时",
+      "state": "启动按组验证并构建幂等目录",
+      "invariant": "支持遗留帧和短尾归责，索引不能遮住坏帧",
+      "observable": "旧卷带数据打开的时间和额外内存可控制",
+      "primary_mechanism": "recovery_rollback",
+      "workflow_ids": [
+        "reopen"
+      ],
+      "source_anchors": [
+        "arcseal/recovery.py",
+        "arcseal/framing.py",
+        "arcseal/volume.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/recovery.py",
+          "arcseal/framing.py",
+          "arcseal/volume.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "flush-resume-ui",
+      "task_type": "功能优化",
+      "capability_family": "snapshot_consistency",
+      "subject": "工作面刷盘窗口丢失后的续接",
+      "state": "后台环覆盖掉浏览器正在看的旧组",
+      "invariant": "留存边界必须显式，已见组不可重复",
+      "observable": "值班员切回页面能辨认缺口并阅读后续组",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "flushes"
+      ],
+      "source_anchors": [
+        "arcseal/flushlog.py",
+        "arcseal/routes.py",
+        "web/evidence.js"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/flushlog.py",
+          "arcseal/routes.py",
+          "web/evidence.js"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "receipt-latest-ui",
+      "task_type": "功能优化",
+      "capability_family": "concurrency",
+      "subject": "异步返回时的写道切换",
+      "state": "工作面查询与表单选择可交错",
+      "invariant": "旧响应只归属发起时的写道和键",
+      "observable": "快速切面时不会把相同键的两个道串到一起",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "web"
+      ],
+      "source_anchors": [
+        "arcseal/static.py",
+        "arcseal/service.py",
+        "web/intake.js"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/static.py",
+          "arcseal/service.py",
+          "web/intake.js"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "recover-over-quiet",
+      "task_type": "功能优化",
+      "capability_family": "time_semantics",
+      "subject": "突发后的空闲道首次确认",
+      "state": "局部未满组等待且后方另道已有请求",
+      "invariant": "公平推进仍以持久签收为前提",
+      "observable": "空闲道首条的等待上限可测且保留集中合并收益",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "append"
+      ],
+      "source_anchors": [
+        "arcseal/grouping.py",
+        "arcseal/worker.py",
+        "arcseal/admission.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/grouping.py",
+          "arcseal/worker.py",
+          "arcseal/admission.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "short-tail-space",
+      "task_type": "功能优化",
+      "capability_family": "resource_lifecycle",
+      "subject": "含短尾工作卷的恢复空间成本",
+      "state": "尾部可以修剪，前缀需完整保留",
+      "invariant": "打开卷不得生成与历史前缀等大的临时副本",
+      "observable": "小剩余部署卷仍能重开正常前缀并续签",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "reopen"
+      ],
+      "source_anchors": [
+        "arcseal/recovery.py",
+        "arcseal/volume.py",
+        "arcseal/framing.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/recovery.py",
+          "arcseal/volume.py",
+          "arcseal/framing.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "preview-drift-ui",
+      "task_type": "功能优化",
+      "capability_family": "versioning_audit",
+      "subject": "预检失效后的值班输入",
+      "state": "现场代次在浏览器编辑期间变化",
+      "invariant": "有效预检以现场代次为界，用户输入不被后台刷新覆盖",
+      "observable": "出现场漂移时可复用独立草稿并重新确认",
+      "primary_mechanism": "versioning_audit",
+      "workflow_ids": [
+        "preview"
+      ],
+      "source_anchors": [
+        "arcseal/policies.py",
+        "arcseal/service.py",
+        "web/policy.js"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/policies.py",
+          "arcseal/service.py",
+          "web/policy.js"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "restore-lookup",
+      "task_type": "功能优化",
+      "capability_family": "state_machine",
+      "subject": "长轮值班的历史参数复原",
+      "state": "多次热更逐步覆盖有限历史",
+      "invariant": "旧代次过期与现场冲突结果可区别",
+      "observable": "值班员能在保留时间内挑出已知参数并核对新发布",
+      "primary_mechanism": "state_machine",
+      "workflow_ids": [
+        "restore"
+      ],
+      "source_anchors": [
+        "arcseal/policies.py",
+        "arcseal/service.py",
+        "web/policy.js"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/policies.py",
+          "arcseal/service.py",
+          "web/policy.js"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "proc-screen-delta",
+      "task_type": "功能优化",
+      "capability_family": "lineage",
+      "subject": "屏幕长驻后的进程样本连续性",
+      "state": "重启后累计计数和实例换代",
+      "invariant": "不可跨实例计算写速率",
+      "observable": "页面把不连续点显出来并从新样本重新累计",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "proc"
+      ],
+      "source_anchors": [
+        "arcseal/procview.py",
+        "arcseal/routes.py",
+        "web/evidence.js"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/procview.py",
+          "arcseal/routes.py",
+          "web/evidence.js"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "encoding-frontier",
+      "task_type": "功能优化",
+      "capability_family": "time_semantics",
+      "subject": "接近最大帧的编码成本",
+      "state": "分组正文含非 ASCII 字符，编码和同步都影响延迟",
+      "invariant": "保持旧帧可回放且字节摘要一致",
+      "observable": "大正文压测下改善编码阶段开销并保留确认精度",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "append"
+      ],
+      "source_anchors": [
+        "arcseal/framing.py",
+        "arcseal/volume.py",
+        "arcseal/worker.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/framing.py",
+          "arcseal/volume.py",
+          "arcseal/worker.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "confirm-read-tuple",
+      "task_type": "功能优化",
+      "capability_family": "time_semantics",
+      "subject": "多观察者反复查同一道热键",
+      "state": "确认更新与多条可读摘要共用服务状态边界",
+      "invariant": "同一应答内键和位置保持一致",
+      "observable": "读热点中保持查询与写入的尾延迟",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "receipt"
+      ],
+      "source_anchors": [
+        "arcseal/reads.py",
+        "arcseal/records.py",
+        "arcseal/lanes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/reads.py",
+          "arcseal/records.py",
+          "arcseal/lanes.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "frames-codec-boundary",
+      "task_type": "代码重构",
+      "capability_family": "lineage",
+      "subject": "帧编解码的格式职责",
+      "state": "写序列化、校验和恢复各看同一帧头",
+      "invariant": "组边界与损坏定位集中在单一格式契约",
+      "observable": "新增格式读支持时不需在卷管理处重写字段解释",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "reopen"
+      ],
+      "source_anchors": [
+        "arcseal/framing.py",
+        "arcseal/recovery.py",
+        "arcseal/volume.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/framing.py",
+          "arcseal/recovery.py",
+          "arcseal/volume.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "ownership-construction",
+      "task_type": "代码重构",
+      "capability_family": "resource_lifecycle",
+      "subject": "独占卷打开中的资源释放归属",
+      "state": "卷锁、道文件与目录描述符逐步取得",
+      "invariant": "任何打开步骤失败后下一个合法持有者可获取卷",
+      "observable": "一个启动资源生命周期可验证覆盖所有失败阶段",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "reopen"
+      ],
+      "source_anchors": [
+        "arcseal/volume.py",
+        "arcseal/recovery.py",
+        "arcseal/service.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/volume.py",
+          "arcseal/recovery.py",
+          "arcseal/service.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "restore-history-owner",
+      "task_type": "代码重构",
+      "capability_family": "versioning_audit",
+      "subject": "可复原历史的身份与保留职责",
+      "state": "一份参数可被多个代次引用",
+      "invariant": "看历史参数还需比较当前代次",
+      "observable": "复用读写历史操作而不改变运行中的组身份",
+      "primary_mechanism": "versioning_audit",
+      "workflow_ids": [
+        "restore"
+      ],
+      "source_anchors": [
+        "arcseal/policies.py",
+        "arcseal/service.py",
+        "arcseal/grouping.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/policies.py",
+          "arcseal/service.py",
+          "arcseal/grouping.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "input-error-contract",
+      "task_type": "代码重构",
+      "capability_family": "error_propagation",
+      "subject": "传输解码错误和领域输入错误归口",
+      "state": "正文类型不符与超字节都进入入口",
+      "invariant": "HTTP 状态和具体错误含义可独立演进",
+      "observable": "替换入口解析时能保住错误边界契约",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "append"
+      ],
+      "source_anchors": [
+        "arcseal/inputs.py",
+        "arcseal/httpio.py",
+        "arcseal/routes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/inputs.py",
+          "arcseal/httpio.py",
+          "arcseal/routes.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "identity-sample-owner",
+      "task_type": "代码重构",
+      "capability_family": "lineage",
+      "subject": "进程标识及采样数据责任",
+      "state": "状态页身份和 I/O 样本来自同一实例",
+      "invariant": "身份和采样不可被两个时钟各自重置",
+      "observable": "引入第二观测面时得到同源身份和时间",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "proc"
+      ],
+      "source_anchors": [
+        "arcseal/procview.py",
+        "arcseal/routes.py",
+        "arcseal/service.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/procview.py",
+          "arcseal/routes.py",
+          "arcseal/service.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "gate-policy-interface",
+      "task_type": "代码重构",
+      "capability_family": "policy_rules",
+      "subject": "资源故障门约束与操作门约束",
+      "state": "人工停接和卷故障都限制新键",
+      "invariant": "人工开关不能把故障道改可写",
+      "observable": "允许上层控制面复用同一接纳裁决",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "gate"
+      ],
+      "source_anchors": [
+        "arcseal/gate.py",
+        "arcseal/admission.py",
+        "arcseal/lanes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/gate.py",
+          "arcseal/admission.py",
+          "arcseal/lanes.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "pending-ownership",
+      "task_type": "代码重构",
+      "capability_family": "idempotency",
+      "subject": "待确认键身份与额度归属",
+      "state": "同键同文、冲突与此前落盘三分支",
+      "invariant": "额度只由一个权威状态变更",
+      "observable": "扩展等待客户端时可以复用原关联而不复制额度检查",
+      "primary_mechanism": "idempotency",
+      "workflow_ids": [
+        "retry"
+      ],
+      "source_anchors": [
+        "arcseal/pending.py",
+        "arcseal/admission.py",
+        "arcseal/lanes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/pending.py",
+          "arcseal/admission.py",
+          "arcseal/lanes.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "feed-view-projection",
+      "task_type": "代码重构",
+      "capability_family": "lineage",
+      "subject": "领域记录与顺序页投影",
+      "state": "一份记录投影为追加签收或领取页正文",
+      "invariant": "投影维护同一个不可变摘要",
+      "observable": "新增传输格式时领域签收事实不用改",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "feed"
+      ],
+      "source_anchors": [
+        "arcseal/reads.py",
+        "arcseal/records.py",
+        "arcseal/routes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/reads.py",
+          "arcseal/records.py",
+          "arcseal/routes.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "flush-ring-policy",
+      "task_type": "代码重构",
+      "capability_family": "snapshot_consistency",
+      "subject": "刷盘历史窗口与 HTTP 游标职责",
+      "state": "行过期与空窗口是不同状态",
+      "invariant": "绝对组号不会受保留实现变化影响",
+      "observable": "保留窗口策略可单独替换而保持查询形状",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "flushes"
+      ],
+      "source_anchors": [
+        "arcseal/flushlog.py",
+        "arcseal/service.py",
+        "arcseal/query.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/flushlog.py",
+          "arcseal/service.py",
+          "arcseal/query.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "form-pending-state",
+      "task_type": "代码重构",
+      "capability_family": "concurrency",
+      "subject": "写道页面的异步状态归属",
+      "state": "追加、查签与刷新并行渲染",
+      "invariant": "每个状态属于发出时的键或写道",
+      "observable": "同一个用户请求只更新属于自己的反馈区域",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "web"
+      ],
+      "source_anchors": [
+        "arcseal/static.py",
+        "web/client.js",
+        "web/intake.js"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/static.py",
+          "web/client.js",
+          "web/intake.js"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "worker-turn-selection",
+      "task_type": "代码重构",
+      "capability_family": "concurrency",
+      "subject": "轮转与窗口选择的分层",
+      "state": "一道等待结束才轮到下一道，已有窗口快照可读",
+      "invariant": "选择算法可换并保留已开组参数",
+      "observable": "用统一的候选输入复核谁获得下一组",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "publish"
+      ],
+      "source_anchors": [
+        "arcseal/worker.py",
+        "arcseal/grouping.py",
+        "arcseal/lanes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/worker.py",
+          "arcseal/grouping.py",
+          "arcseal/lanes.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "preview-read-shape",
+      "task_type": "代码重构",
+      "capability_family": "snapshot_consistency",
+      "subject": "预检与现场读模型的重复组装",
+      "state": "两个入口需要同一批写道事实但输出语义不同",
+      "invariant": "预检保留候选信息且不会发布",
+      "observable": "定义可共享的现场快照后接口仍能独立进化",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "preview"
+      ],
+      "source_anchors": [
+        "arcseal/service.py",
+        "arcseal/policies.py",
+        "arcseal/lanes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/service.py",
+          "arcseal/policies.py",
+          "arcseal/lanes.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "restart-index-builder",
+      "task_type": "代码重构",
+      "capability_family": "recovery_rollback",
+      "subject": "确认前缀与幂等索引的恢复边界",
+      "state": "旧卷存在空道或多组连续帧",
+      "invariant": "导入时索引唯一性与位置连续性同时建立",
+      "observable": "恢复输出可供在线读和重投共享且不再次解释帧",
+      "primary_mechanism": "recovery_rollback",
+      "workflow_ids": [
+        "reopen"
+      ],
+      "source_anchors": [
+        "arcseal/recovery.py",
+        "arcseal/lanes.py",
+        "arcseal/volume.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/recovery.py",
+          "arcseal/lanes.py",
+          "arcseal/volume.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "service-composition-owner",
+      "task_type": "代码重构",
+      "capability_family": "resource_lifecycle",
+      "subject": "HTTP 生命周期与持有卷服务的关闭次序",
+      "state": "关闭时请求和 worker 仍可能在途",
+      "invariant": "卷只能在持久化工作结束后关闭",
+      "observable": "替换服务器生命周期管理时关闭顺序可验证",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "web"
+      ],
+      "source_anchors": [
+        "arcseal/server.py",
+        "arcseal/service.py",
+        "arcseal/worker.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/server.py",
+          "arcseal/service.py",
+          "arcseal/worker.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "strict-key-fates",
+      "task_type": "质量保障",
+      "capability_family": "idempotency",
+      "subject": "同键跨道及异文的签收核验",
+      "state": "两个道同键可并存，道内需区分正文",
+      "invariant": "拒绝不消耗位置，摘要关联正确道",
+      "observable": "验证器能指出把道当作全局键域的错误",
+      "primary_mechanism": "idempotency",
+      "workflow_ids": [
+        "retry"
+      ],
+      "source_anchors": [
+        "arcseal/routes.py",
+        "arcseal/admission.py",
+        "arcseal/records.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/routes.py",
+          "arcseal/admission.py",
+          "arcseal/records.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "saturation-boundary",
+      "task_type": "质量保障",
+      "capability_family": "capacity",
+      "subject": "在途额度命中回归",
+      "state": "额度包含排队和正在同步，热降额不会清理存量",
+      "invariant": "释放时机受确认为界",
+      "observable": "自动区分错误的额满拒绝和已接纳请求",
+      "primary_mechanism": "capacity",
+      "workflow_ids": [
+        "append"
+      ],
+      "source_anchors": [
+        "arcseal/admission.py",
+        "arcseal/pending.py",
+        "arcseal/policies.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/admission.py",
+          "arcseal/pending.py",
+          "arcseal/policies.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "gate-reopen-overlap",
+      "task_type": "质量保障",
+      "capability_family": "state_machine",
+      "subject": "停接尚排空时再次开门",
+      "state": "门代次已变，在途尚未终结",
+      "invariant": "旧门命令不能覆盖合法接班动作",
+      "observable": "核验能识别旧代次误用和请求处置错误",
+      "primary_mechanism": "state_machine",
+      "workflow_ids": [
+        "gate"
+      ],
+      "source_anchors": [
+        "arcseal/gate.py",
+        "arcseal/service.py",
+        "arcseal/admission.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/gate.py",
+          "arcseal/service.py",
+          "arcseal/admission.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "preview-cas",
+      "task_type": "质量保障",
+      "capability_family": "versioning_audit",
+      "subject": "预检结果与最新发布的竞争验证",
+      "state": "两个客户端读到同一代次",
+      "invariant": "同一预检版只允许一次有效发布",
+      "observable": "并行剧本判出双成功的错误并核对最终值",
+      "primary_mechanism": "versioning_audit",
+      "workflow_ids": [
+        "preview"
+      ],
+      "source_anchors": [
+        "arcseal/service.py",
+        "arcseal/policies.py",
+        "arcseal/routes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/service.py",
+          "arcseal/policies.py",
+          "arcseal/routes.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "policy-history-limit",
+      "task_type": "质量保障",
+      "capability_family": "versioning_audit",
+      "subject": "历史可恢复边界回归",
+      "state": "旧参数相同但代次可能已过期",
+      "invariant": "不存在的代次与过时的现行代次要区分",
+      "observable": "用连续发布将恢复窗口推移后复算历史状态",
+      "primary_mechanism": "versioning_audit",
+      "workflow_ids": [
+        "restore"
+      ],
+      "source_anchors": [
+        "arcseal/policies.py",
+        "arcseal/grouping.py",
+        "arcseal/routes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/policies.py",
+          "arcseal/grouping.py",
+          "arcseal/routes.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "epoch-counters",
+      "task_type": "质量保障",
+      "capability_family": "lineage",
+      "subject": "进程样本归因回归",
+      "state": "同卷重启前后获得累计写计数",
+      "invariant": "跨进程不得计算差值，重启保留确认前缀",
+      "observable": "用两进程的交界样本检出错误累计",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "proc"
+      ],
+      "source_anchors": [
+        "arcseal/procview.py",
+        "arcseal/server.py",
+        "arcseal/routes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/procview.py",
+          "arcseal/server.py",
+          "arcseal/routes.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "expired-flush-history",
+      "task_type": "质量保障",
+      "capability_family": "snapshot_consistency",
+      "subject": "刷盘证据覆盖缺口回归",
+      "state": "已有游标位于滚动窗口前或内",
+      "invariant": "只在覆盖缺口时给出标志",
+      "observable": "构造实际刷盘超过留存并验证缺口处理",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "flushes"
+      ],
+      "source_anchors": [
+        "arcseal/flushlog.py",
+        "arcseal/query.py",
+        "arcseal/routes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/flushlog.py",
+          "arcseal/query.py",
+          "arcseal/routes.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "reopen-trailing",
+      "task_type": "质量保障",
+      "capability_family": "recovery_rollback",
+      "subject": "有效前缀和不完整组尾的恢复回归",
+      "state": "一次性卷有若干真组和后缀残片",
+      "invariant": "短尾不可变成可查签收",
+      "observable": "重开后对既有客户端位置和下条位置做硬校验",
+      "primary_mechanism": "recovery_rollback",
+      "workflow_ids": [
+        "reopen"
+      ],
+      "source_anchors": [
+        "arcseal/volume.py",
+        "arcseal/recovery.py",
+        "arcseal/framing.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/volume.py",
+          "arcseal/recovery.py",
+          "arcseal/framing.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "reopen-corruption",
+      "task_type": "质量保障",
+      "capability_family": "error_propagation",
+      "subject": "历史完整帧受损的启动拒绝",
+      "state": "错误校验发生在已完整写过的帧内",
+      "invariant": "损坏帧不当作可丢短尾",
+      "observable": "核验启动失败且保全原历史以便复核",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "reopen"
+      ],
+      "source_anchors": [
+        "arcseal/recovery.py",
+        "arcseal/framing.py",
+        "arcseal/volume.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/recovery.py",
+          "arcseal/framing.py",
+          "arcseal/volume.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "read-cursor-frontier",
+      "task_type": "质量保障",
+      "capability_family": "snapshot_consistency",
+      "subject": "读页参数跨确认尾的边界回归",
+      "state": "先送未来光标再让写道推进",
+      "invariant": "同一光标在不同确认尾条件下改变结果",
+      "observable": "核验能区分空页、非法未来和有效续页",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "feed"
+      ],
+      "source_anchors": [
+        "arcseal/reads.py",
+        "arcseal/query.py",
+        "arcseal/service.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/reads.py",
+          "arcseal/query.py",
+          "arcseal/service.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "browser-offline",
+      "task_type": "质量保障",
+      "capability_family": "concurrency",
+      "subject": "浏览器现场短暂离线恢复回归",
+      "state": "状态轮询中服务不可达或更换实例",
+      "invariant": "离线提示及换实例证据可辨认",
+      "observable": "自动核对旧现场不会被当成新进程当前值",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "web"
+      ],
+      "source_anchors": [
+        "arcseal/static.py",
+        "arcseal/procview.py",
+        "web/main.js"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/static.py",
+          "arcseal/procview.py",
+          "web/main.js"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "volumelock",
+      "task_type": "质量保障",
+      "capability_family": "resource_lifecycle",
+      "subject": "双实例抢卷回归",
+      "state": "首进程在真实写，次进程试同卷",
+      "invariant": "次进程不得截断、接管或改变原位置",
+      "observable": "核验拒绝后首进程仍可读写并有原身份",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "reopen"
+      ],
+      "source_anchors": [
+        "arcseal/volume.py",
+        "arcseal/worker.py",
+        "arcseal/server.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/volume.py",
+          "arcseal/worker.py",
+          "arcseal/server.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "receive-input-encoding",
+      "task_type": "质量保障",
+      "capability_family": "error_propagation",
+      "subject": "多字节正文上限的端到端回归",
+      "state": "相同字符数可以对应不同 UTF-8 字节数",
+      "invariant": "字节长度控制接纳且签收摘要按 UTF-8",
+      "observable": "对比等字符异字节的请求结果与卷确认尾",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "append"
+      ],
+      "source_anchors": [
+        "arcseal/httpio.py",
+        "arcseal/inputs.py",
+        "arcseal/records.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/httpio.py",
+          "arcseal/inputs.py",
+          "arcseal/records.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "readback-key-404",
+      "task_type": "质量保障",
+      "capability_family": "error_propagation",
+      "subject": "拒绝过和待确认键的状态区分",
+      "state": "从没接纳、被接纳、已签收存在交错",
+      "invariant": "未知键不能被传播为等待状态",
+      "observable": "验证器能用同一次样本区分签收状态回归",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "receipt"
+      ],
+      "source_anchors": [
+        "arcseal/reads.py",
+        "arcseal/admission.py",
+        "arcseal/routes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/reads.py",
+          "arcseal/admission.py",
+          "arcseal/routes.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "flush-wait-head",
+      "task_type": "问题排查与诊断",
+      "capability_family": "concurrency",
+      "subject": "跨道等待被哪一轮占住",
+      "state": "某道未满组等待时另一道已有就绪请求",
+      "invariant": "只归因有可验证时间交集的组",
+      "observable": "拆分本队等待与前一道占用，确定应调哪项值",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "flushes"
+      ],
+      "source_anchors": [
+        "arcseal/worker.py",
+        "arcseal/grouping.py",
+        "arcseal/flushlog.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/worker.py",
+          "arcseal/grouping.py",
+          "arcseal/flushlog.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "ack-retry-after-client-cut",
+      "task_type": "问题排查与诊断",
+      "capability_family": "idempotency",
+      "subject": "超时后同键状态归属",
+      "state": "客户端放弃时写道后续可能仍成功",
+      "invariant": "传输结束与签收结果不是同一事实",
+      "observable": "通过真实重投和查签区分可追加与需续查",
+      "primary_mechanism": "idempotency",
+      "workflow_ids": [
+        "receipt"
+      ],
+      "source_anchors": [
+        "arcseal/pending.py",
+        "arcseal/reads.py",
+        "arcseal/admission.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/pending.py",
+          "arcseal/reads.py",
+          "arcseal/admission.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "gate-await-state",
+      "task_type": "问题排查与诊断",
+      "capability_family": "state_machine",
+      "subject": "停接长时间未闭的现场归因",
+      "state": "在途含未开组和已经同步中的工作",
+      "invariant": "停止新接纳不表示持久确认结束",
+      "observable": "判断是仍在受理、在排空还是文件异常",
+      "primary_mechanism": "state_machine",
+      "workflow_ids": [
+        "gate"
+      ],
+      "source_anchors": [
+        "arcseal/lanes.py",
+        "arcseal/gate.py",
+        "arcseal/worker.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/lanes.py",
+          "arcseal/gate.py",
+          "arcseal/worker.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "policy-stale-restore",
+      "task_type": "问题排查与诊断",
+      "capability_family": "versioning_audit",
+      "subject": "在线复原后仍看到不同代次",
+      "state": "剩余旧组可在复原应答后才出现在日志",
+      "invariant": "以开组代次判配置使用范围",
+      "observable": "核对残留旧组还是有新的发布覆盖了复原",
+      "primary_mechanism": "versioning_audit",
+      "workflow_ids": [
+        "restore"
+      ],
+      "source_anchors": [
+        "arcseal/policies.py",
+        "arcseal/grouping.py",
+        "arcseal/flushlog.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/policies.py",
+          "arcseal/grouping.py",
+          "arcseal/flushlog.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "write-count-measure",
+      "task_type": "问题排查与诊断",
+      "capability_family": "lineage",
+      "subject": "进程写次数与组数差额",
+      "state": "样本横跨文件、缓冲及进程级计数",
+      "invariant": "累计增量不能直接等同介质同步次数",
+      "observable": "在同实例同期样本界定差异及采样盲区",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "proc"
+      ],
+      "source_anchors": [
+        "arcseal/procview.py",
+        "arcseal/flushlog.py",
+        "arcseal/volume.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/procview.py",
+          "arcseal/flushlog.py",
+          "arcseal/volume.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "flush-cursor-disappearance",
+      "task_type": "问题排查与诊断",
+      "capability_family": "snapshot_consistency",
+      "subject": "未看到预期刷盘组的因果分辨",
+      "state": "记录过期、游标超前、还未确认都可能没有目标组",
+      "invariant": "留存窗口不能证明历史失败",
+      "observable": "给出哪些组可重建、哪些只能靠客户签收复核",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "flushes"
+      ],
+      "source_anchors": [
+        "arcseal/flushlog.py",
+        "arcseal/query.py",
+        "arcseal/service.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/flushlog.py",
+          "arcseal/query.py",
+          "arcseal/service.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "reopen-empty-vs-tail",
+      "task_type": "问题排查与诊断",
+      "capability_family": "recovery_rollback",
+      "subject": "恢复后尾部少于上次进程观测",
+      "state": "在途尾和持久确认尾来自不同时刻",
+      "invariant": "客户端已确认范围需保全，未定项单独核对",
+      "observable": "判断是正常短尾清理还是可证的确认丢失",
+      "primary_mechanism": "recovery_rollback",
+      "workflow_ids": [
+        "reopen"
+      ],
+      "source_anchors": [
+        "arcseal/volume.py",
+        "arcseal/recovery.py",
+        "arcseal/framing.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/volume.py",
+          "arcseal/recovery.py",
+          "arcseal/framing.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "feed-future-tail",
+      "task_type": "问题排查与诊断",
+      "capability_family": "lineage",
+      "subject": "来客的位置超出当前确认尾",
+      "state": "道切换、来源存错或写尚未确认都可见近似结果",
+      "invariant": "位置有效性依赖写道而且依赖观察时点",
+      "observable": "按键反查和确认尾比较确定恢复位置",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "feed"
+      ],
+      "source_anchors": [
+        "arcseal/reads.py",
+        "arcseal/records.py",
+        "arcseal/query.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/reads.py",
+          "arcseal/records.py",
+          "arcseal/query.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "saturated-inflight-delta",
+      "task_type": "问题排查与诊断",
+      "capability_family": "capacity",
+      "subject": "热降额后 429 的触发来源",
+      "state": "额度从较大改小，存量未退出",
+      "invariant": "超额存量不被取消，后续接纳随释放恢复",
+      "observable": "证据说明是暂时占额还是长期入流超额",
+      "primary_mechanism": "capacity",
+      "workflow_ids": [
+        "append"
+      ],
+      "source_anchors": [
+        "arcseal/admission.py",
+        "arcseal/lanes.py",
+        "arcseal/policies.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/admission.py",
+          "arcseal/lanes.py",
+          "arcseal/policies.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "write-fault-ambiguous",
+      "task_type": "问题排查与诊断",
+      "capability_family": "error_propagation",
+      "subject": "真实写入异常后的确认边界",
+      "state": "某道故障而同卷邻道成功",
+      "invariant": "未定只归属受影响的道和待办",
+      "observable": "留下以签收和卷恢复判断重试的范围",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "append"
+      ],
+      "source_anchors": [
+        "arcseal/volume.py",
+        "arcseal/settle.py",
+        "arcseal/reads.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/volume.py",
+          "arcseal/settle.py",
+          "arcseal/reads.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "unicode-shape-latency",
+      "task_type": "问题排查与诊断",
+      "capability_family": "time_semantics",
+      "subject": "同条数但不同正文代价的延迟",
+      "state": "正文 UTF-8 大小和帧编码工作量不同",
+      "invariant": "测量需要控制组数与真实字节量",
+      "observable": "在保持密度一致时判断增长发生在编码、写入还是同步",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "append"
+      ],
+      "source_anchors": [
+        "arcseal/framing.py",
+        "arcseal/volume.py",
+        "arcseal/worker.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/framing.py",
+          "arcseal/volume.py",
+          "arcseal/worker.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "web-shown-vs-live",
+      "task_type": "问题排查与诊断",
+      "capability_family": "lineage",
+      "subject": "工作面现场滞后与进程失联的区分",
+      "state": "轮询延迟、返回缓存或重启会改变更新时间",
+      "invariant": "标识和样本时刻归属于当时进程",
+      "observable": "结合公共端点定位显示滞后或实例异常",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "web"
+      ],
+      "source_anchors": [
+        "arcseal/procview.py",
+        "arcseal/service.py",
+        "web/main.js"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/procview.py",
+          "arcseal/service.py",
+          "web/main.js"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "restore-budget-vs-hold",
+      "task_type": "问题排查与诊断",
+      "capability_family": "time_semantics",
+      "subject": "预检参数与在途等待预算的关联",
+      "state": "待执行时间从接纳开始且只在开组固定",
+      "invariant": "在途总数不直接等同剩余持久化等候",
+      "observable": "通过事件时间与候选参数划试行风险范围",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "preview"
+      ],
+      "source_anchors": [
+        "arcseal/policies.py",
+        "arcseal/grouping.py",
+        "arcseal/lanes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/policies.py",
+          "arcseal/grouping.py",
+          "arcseal/lanes.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "duplicate-conflict-operator",
+      "task_type": "问题排查与诊断",
+      "capability_family": "idempotency",
+      "subject": "调度端明明原键重试却冲突",
+      "state": "不同客户端格式化文本可导致字节摘要变化",
+      "invariant": "同道同键身份绑定原始正文",
+      "observable": "从可复跑客户端报文和签收判断应改重试还是隔离冲突",
+      "primary_mechanism": "idempotency",
+      "workflow_ids": [
+        "retry"
+      ],
+      "source_anchors": [
+        "arcseal/admission.py",
+        "arcseal/records.py",
+        "arcseal/reads.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "arcseal/admission.py",
+          "arcseal/records.py",
+          "arcseal/reads.py"
         ],
         "functions": []
       }
