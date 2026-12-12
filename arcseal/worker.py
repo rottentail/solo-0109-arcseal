@@ -39,6 +39,8 @@ class CommitWorker:
         self.window = window
         self.phase = "collecting"
         lane = self.lanes[window.lane]
+        # The group size and hold were frozen when the window opened. A later
+        # policy change must not shrink or retime the group already collecting.
         while len(lane.waiting) < window.maximum and not self.stopping:
             wait = remaining(window)
             if not wait:

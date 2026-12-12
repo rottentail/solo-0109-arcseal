@@ -11,6 +11,14 @@ def exact(data, *fields):
     return data
 
 
+def fields(data, required, optional=()):
+    """Accept exactly the required fields plus any of the optional ones."""
+    required, optional = set(required), set(optional)
+    if not isinstance(data, dict) or not required <= set(data) or set(data) - required - optional:
+        raise RequestError(400, "unexpected_fields")
+    return data
+
+
 def integer(value, key, lower, upper):
     if type(value) is not int or not lower <= value <= upper:
         raise RequestError(400, f"invalid_{key}")

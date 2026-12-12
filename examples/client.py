@@ -35,6 +35,26 @@ class Client:
     def publish(self, group, hold_ms, pending_limit):
         return self.expect("/arc/policy/publish", body=self.settings(group, hold_ms, pending_limit))
 
+    def preview(self, lane, group, hold_ms, pending_limit):
+        return self.expect("/arc/policy/preview", body={
+            "generation": self.status()["policy"]["generation"], "lane": lane,
+            "settings": {"group": group, "hold_ms": hold_ms, "pending_limit": pending_limit}})
+
+    def publish_lane(self, lane, group, hold_ms, pending_limit, preview=None, generation=None):
+        if generation is None:
+            generation = self.status()["policy"]["generation"]
+        body = {"generation": generation, "lane": lane,
+                "settings": {"group": group, "hold_ms": hold_ms, "pending_limit": pending_limit}}
+        if preview is not None:
+            body["preview"] = preview
+        return self.expect("/arc/policy/publish", body=body)
+
+    def restore_lane(self, lane, target, generation=None):
+        if generation is None:
+            generation = self.status()["policy"]["generation"]
+        return self.expect("/arc/policy/restore",
+                           body={"generation": generation, "target": target, "lane": lane})
+
     def append(self, lane, key, text="arcseal 示例记录", status=201):
         return self.expect(f"/arc/lanes/{lane}/append", status, {"key": key, "text": text})
 

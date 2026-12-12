@@ -96,8 +96,11 @@ def gate(client):
 
 def preview(client):
     candidate = client.settings(2, 32, 18)
+    candidate["lane"] = "quartz"
     report = client.expect("/arc/policy/preview", body=candidate)
     assert report["candidate"]["hold_ms"] == 32
+    assert report["lane"] == "quartz" and report["targets"] == ["quartz"]
+    assert report["candidate_lanes"]["ember"] == client.status()["policy"]["lanes"]["ember"]
     assert report["current"] == client.status()["policy"] and len(report["lanes"]) == 3
     candidate["settings"]["pending_limit"] = 1
     assert client.expect("/arc/policy/preview", 400, candidate)["error"] == "invalid_pending_limit"
@@ -110,13 +113,18 @@ def publish(client):
         waiting = pool.submit(client.append, "quartz", "arc-old")
         seen = collecting(client, "quartz")
         settings = client.settings(1, 0, 16)
+        settings["lane"] = "quartz"
         new = client.expect("/arc/policy/publish", body=settings)["generation"]
         assert client.expect("/arc/policy/publish", 409, settings)["error"] == "stale_policy"
         following = pool.submit(client.append, "ember", "arc-new")
         assert waiting.result()["position"] == following.result()["position"] == 1
     log = client.expect("/arc/flushes")["rows"]
     after = client.status()
+    policy = after["policy"]
     assert [row["generation"] for row in log] == [old, new]
+    # The publish named quartz only; ember still runs the original settings.
+    assert policy["lanes"]["quartz"] == {"group": 1, "hold_ms": 0, "pending_limit": 16}
+    assert policy["lanes"]["ember"] == {"group": 8, "hold_ms": 180, "pending_limit": 16}
     assert after["process"]["instance"] == seen["process"]["instance"]
     return log
 
@@ -126,10 +134,18 @@ def restore(client):
     published = client.publish(1, 0, 16)
     target = {"generation": published["generation"], "target": 100}
     assert client.expect("/arc/policy/restore", 404, target)["error"] == "unknown_generation"
+    other = client.preview("silt", 4, 25, 32)
+    client.publish_lane("silt", 4, 25, 32, preview=other["preview"])
+    current = client.status()["policy"]
     target["target"] = original["generation"]
+    target["lane"] = "ember"
+    target["generation"] = current["generation"]
     restored = client.expect("/arc/policy/restore", body=target)
-    assert restored["generation"] > published["generation"]
-    assert restored["settings"] == original["settings"]
+    assert restored["generation"] > current["generation"]
+    assert restored["lanes"]["ember"] == original["lanes"]["ember"]
+    # Restoring ember does not undo the silt change made in between.
+    assert restored["lanes"]["silt"] == {"group": 4, "hold_ms": 25, "pending_limit": 32}
+    assert restored["lane_generations"]["ember"] > current["lane_generations"]["ember"]
     return restored
 
 
@@ -177,7 +193,10 @@ def web(client):
         html = response.read().decode()
     with urlopen(client.base + "/ui/main.js", timeout=2) as response:
         javascript = response.read().decode()
+    with urlopen(client.base + "/ui/policy.js", timeout=2) as response:
+        policy = response.read().decode()
     assert "持久写入签收服务" in html and "showLanes" in javascript
+    assert "policy-lane" in html and "stale_preview" in policy
     status = client.status()
     assert [lane["lane"] for lane in status["lanes"]] == ["ember", "quartz", "silt"]
     assert client.expect("/arc/lanes/other/feed", 404)["error"] == "unknown_lane"

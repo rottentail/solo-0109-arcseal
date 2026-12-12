@@ -16,7 +16,8 @@ export async function showFlushes() {
   if (data.rows.length) latest = data.rows.at(-1).flush;
   flushes.push(...data.rows);
   flushes.splice(0, Math.max(0, flushes.length - 9));
-  addCells(get('flush-body'), [...flushes].reverse().map(row => [row.flush, row.lane, row.generation,
+  addCells(get('flush-body'), [...flushes].reverse().map(row => [row.flush, row.lane, row.lane_generation,
+    `${row.maximum} / ${row.hold_ms} ms`,
     row.first === null ? '—' : `${row.first}–${row.last}`, row.count, millis(row.oldest_ms),
     millis(row.sync_ms), row.state === 'durable' ? '已同步' : '结果未定']));
 }

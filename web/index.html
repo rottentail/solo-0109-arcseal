@@ -32,13 +32,14 @@
     <section aria-labelledby="policy-title">
       <div class="section-heading"><h2 id="policy-title">现场合并策略</h2><span class="tag" id="generation">代次 …</span></div>
       <form id="policy" class="stack">
-        <div class="fields"><label>每组上限<input type="number" name="group" min="1" max="64" required></label>
+        <div class="fields"><label>调档写道<select id="policy-lane" aria-label="调档写道"><option value="">全部道</option></select></label>
+        <label>每组上限<input type="number" name="group" min="1" max="64" required></label>
         <label>等待毫秒<input type="number" name="hold_ms" min="0" max="180" required></label>
         <label>每道在途上限<input type="number" name="pending_limit" min="1" max="128" required></label></div>
         <div class="actions"><button type="button" class="secondary" id="preview">预检</button><button type="submit">发布策略</button></div>
         <div class="actions"><label>历史代次<select id="restore"></select></label><button type="button" class="secondary" id="restore-button">复原</button></div>
       </form>
-      <p class="result" id="policy-result" role="status">代次核对后可在线发布</p>
+      <p class="result" id="policy-result" role="status">选择一道或全部道，预检后发布</p>
     </section>
   </div>
   <section aria-labelledby="feed-title">
@@ -49,7 +50,7 @@
   <section aria-labelledby="flush-title">
     <div class="section-heading"><h2 id="flush-title">刷盘记录</h2><button class="secondary" id="sample">取进程 I/O 样本</button></div>
     <p class="caption" id="io" role="status">尚未取样</p>
-    <div class="scroll"><table><thead><tr><th scope="col">组号</th><th scope="col">写道</th><th scope="col">策略代次</th><th scope="col">位置</th><th scope="col">组内条数</th><th scope="col">最早入队至签收</th><th scope="col">同步耗时</th><th scope="col">结果</th></tr></thead><tbody id="flush-body"></tbody></table></div>
+    <div class="scroll"><table><thead><tr><th scope="col">组号</th><th scope="col">写道</th><th scope="col">道代次</th><th scope="col">组上限 / 等待</th><th scope="col">位置</th><th scope="col">组内条数</th><th scope="col">最早入队至签收</th><th scope="col">同步耗时</th><th scope="col">结果</th></tr></thead><tbody id="flush-body"></tbody></table></div>
   </section>
 </main>
 </body>

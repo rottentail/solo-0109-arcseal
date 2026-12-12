@@ -1,11 +1,13 @@
 from collections import deque
 from time import monotonic_ns
 
+HISTORY = 256
+
 
 class FlushLog:
     def __init__(self):
         self.number = 0
-        self.rows = deque(maxlen=256)
+        self.rows = deque(maxlen=HISTORY)
 
     def add(self, window, entries, positions, written, sync_ms, ok):
         self.number += 1

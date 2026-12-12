@@ -319,6 +319,27 @@
         "observation"
       ],
       "verification": "python3 examples/walkthrough.py web"
+    },
+    {
+      "id": "trial",
+      "name": "分道试行与复原",
+      "entry": "POST /arc/policy/preview|publish|restore (lane)",
+      "success": "仅目标道采用试行参数，复原按道回退且刷盘记录可分三段核对",
+      "failure": "试行前预检可覆盖现场或复原覆盖其他道",
+      "steps": [
+        "按道预检并绑定当代次",
+        "发布只影响目标道新组",
+        "复原只回退目标道并递增代次"
+      ],
+      "module_ids": [
+        "transport",
+        "control",
+        "policy",
+        "grouping",
+        "observation",
+        "persistence"
+      ],
+      "verification": "python3 examples/trial.py"
     }
   ],
   "complexity": {

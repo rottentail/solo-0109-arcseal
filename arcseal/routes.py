@@ -1,11 +1,9 @@
 from urllib.parse import urlsplit
 
 from .errors import RequestError
-from .inputs import exact, integer, message, token
-from .policies import Settings
+from .inputs import exact, fields, integer, message, token
+from .policies import MAX_ID, Settings
 from .query import number, parameters
-
-MAX_ID = 9_007_199_254_740_991
 
 
 def get(service, target):
@@ -36,15 +34,24 @@ def post(service, target, body):
     parameters(target.query, ())
     path = target.path
     if path in ("/arc/policy/preview", "/arc/policy/publish"):
-        exact(body, "generation", "settings")
-        generation = integer(body["generation"], "generation", 1, MAX_ID)
-        settings = Settings.parse(body["settings"])
-        operation = service.preview if path.endswith("/preview") else service.publish
-        return 200, operation(generation, settings)
+        if path.endswith("/preview"):
+            data = fields(body, ("generation", "settings"), ("lane",))
+        else:
+            data = fields(body, ("generation", "settings"), ("lane", "preview"))
+        generation = integer(data["generation"], "generation", 1, MAX_ID)
+        lane = optional_lane(data.get("lane"))
+        settings = Settings.parse(data["settings"])
+        if path.endswith("/preview"):
+            return 200, service.preview(generation, lane, settings)
+        preview = data.get("preview")
+        if preview is not None:
+            preview = integer(preview, "preview", 1, MAX_ID)
+        return 200, service.publish(generation, lane, settings, preview)
     if path == "/arc/policy/restore":
-        exact(body, "generation", "target")
-        generation = integer(body["generation"], "generation", 1, MAX_ID)
-        return 200, service.restore(generation, integer(body["target"], "target", 1, MAX_ID))
+        data = fields(body, ("generation", "target"), ("lane",))
+        generation = integer(data["generation"], "generation", 1, MAX_ID)
+        target_generation = integer(data["target"], "target", 1, MAX_ID)
+        return 200, service.restore(generation, target_generation, optional_lane(data.get("lane")))
     name, action = lane_path(path)
     if action == "append":
         exact(body, "key", "text")
@@ -56,6 +63,12 @@ def post(service, target, body):
             raise RequestError(400, "invalid_accepting")
         return 200, service.gate(name, epoch, body["accepting"])
     raise RequestError(404, "unknown_route")
+
+
+def optional_lane(value):
+    if value is None:
+        return None
+    return token(value)
 
 
 def lane_path(path):

@@ -16,7 +16,7 @@ class Service:
         self.volume = Volume(root)
         self.condition = Condition()
         self.lanes = {name: Lane(name, records) for name, records in self.volume.recovered.items()}
-        self.policy = Policy()
+        self.policy = Policy(self.lanes)
         self.journal = FlushLog()
         self.process = ProcessView()
         self.worker = CommitWorker(self.condition, self.lanes, self.policy, self.volume, self.journal)
@@ -30,9 +30,16 @@ class Service:
             raise RequestError(404, "unknown_lane")
         return self.lanes[name]
 
+    def target(self, lane):
+        if lane is not None and lane not in self.lanes:
+            raise RequestError(400, "invalid_lane")
+        return lane
+
     def append(self, name, key, text):
         with self.condition:
-            existing, pending = offer(self.lane(name), key, text, self.policy.current.pending_limit)
+            lane = self.lane(name)
+            limit = self.policy.settings(name).pending_limit
+            existing, pending = offer(lane, key, text, limit)
             if existing is not None:
                 return 200, existing.receipt(name)
             self.condition.notify_all()
@@ -52,20 +59,18 @@ class Service:
             lane.gate.set_accepting(epoch, accepting)
             return lane.status()
 
-    def preview(self, expected, settings):
+    def preview(self, expected, lane, settings):
         with self.condition:
-            if expected != self.policy.generation:
-                raise RequestError(409, "stale_policy")
-            return {"current": self.policy.view(), "candidate": settings.describe(),
-                    "lanes": [lane.status() for lane in self.lanes.values()]}
+            report = self.policy.preview(expected, self.target(lane), settings)
+            return {**report, "lanes": [lane.status() for lane in self.lanes.values()]}
 
-    def publish(self, expected, settings):
+    def publish(self, expected, lane, settings, preview):
         with self.condition:
-            return self.policy.publish(expected, settings)
+            return self.policy.publish(expected, self.target(lane), settings, preview)
 
-    def restore(self, expected, target):
+    def restore(self, expected, target, lane):
         with self.condition:
-            return self.policy.restore(expected, target)
+            return self.policy.restore(expected, target, self.target(lane))
 
     def status(self):
         with self.condition:

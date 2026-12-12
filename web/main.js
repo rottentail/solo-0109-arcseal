@@ -17,7 +17,9 @@ function refresh() {
       info('connection', '服务在线');
       info('process', `PID ${data.process.pid} · ${instance.slice(0, 8)}`);
       const worker = data.worker;
-      info('worker', worker.lane ? `${phases[worker.phase]} · ${worker.lane} · 代次 ${worker.generation}` : phases[worker.phase]);
+      info('worker', worker.lane
+        ? `${phases[worker.phase]} · ${worker.lane} · 道代次 ${worker.lane_generation} · 组 ${worker.maximum} / ${worker.hold_ms} ms`
+        : phases[worker.phase]);
       showLanes(data.lanes, refresh);
       showPolicy(data.policy);
       await showFlushes();

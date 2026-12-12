@@ -59,6 +59,10 @@
     {
       "workflow_id": "web",
       "command": "python3 examples/walkthrough.py web"
+    },
+    {
+      "workflow_id": "trial",
+      "command": "python3 examples/trial.py"
     }
   ]
 }
