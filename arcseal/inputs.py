@@ -23,6 +23,16 @@ def token(value):
     return value
 
 
+def lane_list(value):
+    if not isinstance(value, list) or not 1 <= len(value) <= 16:
+        raise RequestError(400, "invalid_lanes")
+    if any(not isinstance(item, str) or not TOKEN.fullmatch(item) for item in value):
+        raise RequestError(400, "invalid_lanes")
+    if len(set(value)) != len(value):
+        raise RequestError(400, "invalid_lanes")
+    return value
+
+
 def message(value):
     if not isinstance(value, str) or not value:
         raise RequestError(400, "invalid_text")

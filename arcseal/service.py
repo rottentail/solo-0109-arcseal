@@ -1,6 +1,7 @@
 from threading import Condition
 
 from .admission import offer
+from .checkpoint import pin, report, settle
 from .errors import RequestError
 from .flushlog import FlushLog
 from .lanes import Lane
@@ -51,6 +52,13 @@ class Service:
             lane = self.lane(name)
             lane.gate.set_accepting(epoch, accepting)
             return lane.status()
+
+    def checkpoint(self, names, wait_ms):
+        with self.condition:
+            lanes = {name: self.lane(name) for name in names}
+            targets = pin(lanes, names)
+            result = report(targets, settle(self.condition, lanes, targets, wait_ms))
+        return (200 if result["settled"] else 202), result
 
     def preview(self, expected, settings):
         with self.condition:

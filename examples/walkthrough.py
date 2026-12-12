@@ -9,6 +9,8 @@ import select
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
+from threading import Event
+from time import monotonic, sleep
 from urllib.request import urlopen
 
 from client import Client
@@ -159,6 +161,87 @@ def flushes(client):
     return rest
 
 
+def checkpoint(client):
+    lanes = ["ember", "quartz", "silt"]
+
+    def accepted(state, lane):
+        row = next(row for row in state["lanes"] if row["lane"] == lane)
+        return row["committed"] + row["unsettled"]
+
+    client.publish(8, 150, 16)
+    with ThreadPoolExecutor(16) as pool:
+        # 三道都选、silt 空闲：截点钉住受理前已接纳的写，等待期间新接纳的写不扩大范围。
+        early = {lane: [pool.submit(client.append, lane, f"arc-shift-a-{lane}-{number}") for number in range(2)]
+                 for lane in ("ember", "quartz")}
+        client.wait_status(lambda state: all(
+            next(row for row in state["lanes"] if row["lane"] == lane)["unsettled"] == 2
+            for lane in ("ember", "quartz")))
+        shift = pool.submit(client.checkpoint, lanes, 2000)
+        sleep(0.05)
+        late = {lane: pool.submit(client.append, lane, f"arc-shift-b-{lane}") for lane in lanes}
+        answer = shift.result()
+        cutoff = {row["lane"]: row["position"] for row in answer["lanes"]}
+        assert answer["settled"] and cutoff == {"ember": 2, "quartz": 2, "silt": 0}
+        for lane, futures in early.items():
+            for future in futures:
+                receipt = future.result()
+                assert 1 <= receipt["position"] <= cutoff[lane]
+                again = client.expect(f"/arc/lanes/{lane}/receipt?key={receipt['key']}")
+                assert again["position"] == receipt["position"]
+        for lane, future in late.items():
+            assert future.result()["position"] > cutoff[lane]
+        for lane in lanes:
+            rows = client.feed(lane, limit=cutoff[lane])["rows"] if cutoff[lane] else []
+            assert [row["position"] for row in rows] == list(range(1, cutoff[lane] + 1))
+
+        # 等不及时：未到位道保持未定且不给截止位置，已到位道照常给出。
+        client.publish(8, 180, 16)
+        stuck = pool.submit(client.append, "quartz", "arc-shift-stuck")
+        client.wait_status(lambda state: accepted(state, "quartz") == 4)
+        partial = client.checkpoint(lanes, 20, status=202)
+        rows = {row["lane"]: row for row in partial["lanes"]}
+        assert not partial["settled"] and rows["quartz"]["state"] == "undecided"
+        assert "position" not in rows["quartz"]
+        assert rows["ember"]["position"] == 3 and rows["silt"]["position"] == 1
+        assert stuck.result()["position"] == 4
+        follow = client.checkpoint(lanes, 0)
+        assert {row["lane"]: row["position"] for row in follow["lanes"]} == {"ember": 3, "quartz": 4, "silt": 1}
+
+        # 每道 4 条在途、预算 60 毫秒：120 毫秒内拿到结果，等待期间原进程查签照常。
+        client.publish(8, 30, 16)
+        base = {lane: client.feed(lane)["committed"] for lane in lanes}
+        halt = Event()
+
+        def probe():
+            count = 0
+            while not halt.is_set():
+                status, data = client.call("/arc/lanes/ember/receipt?key=arc-shift-a-ember-0")
+                assert status == 200 and data["position"] <= 2
+                count += 1
+                sleep(0.002)
+            return count
+
+        reader = pool.submit(probe)
+        try:
+            wave = [pool.submit(client.append, lane, f"arc-shift-c-{lane}-{number}")
+                    for lane in lanes for number in range(4)]
+            client.wait_status(lambda state: all(accepted(state, lane) == base[lane] + 4 for lane in lanes))
+            started = monotonic()
+            timed = client.checkpoint(lanes, 60)
+            elapsed = monotonic() - started
+        finally:
+            halt.set()
+        probes = reader.result()
+        assert timed["settled"] and elapsed < 0.12 and probes > 0
+        for row in timed["lanes"]:
+            assert row["position"] == base[row["lane"]] + 4
+        for future in wave:
+            receipt = future.result()
+            assert base[receipt["lane"]] < receipt["position"] <= base[receipt["lane"]] + 4
+    return {"cutoffs": cutoff, "undecided": rows["quartz"], "elapsed_ms": round(elapsed * 1000, 3),
+            "probes": probes}
+
+
 def reopen(volume):
     with server(volume) as client:
         first = client.append("silt", "arc-existing")
@@ -185,7 +268,7 @@ def web(client):
 
 
 OPERATIONS = {function.__name__: function for function in
-              (append, retry, receipt, feed, gate, preview, publish, restore, proc, flushes, web)}
+              (append, retry, receipt, feed, gate, preview, publish, restore, proc, flushes, checkpoint, web)}
 
 
 def main():

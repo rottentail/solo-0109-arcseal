@@ -46,6 +46,9 @@ class Client:
             epoch = next(row for row in self.status()["lanes"] if row["lane"] == lane)["gate_epoch"]
         return self.expect(f"/arc/lanes/{lane}/gate", status, {"epoch": epoch, "accepting": accepting})
 
+    def checkpoint(self, lanes, wait_ms, status=200):
+        return self.expect("/arc/checkpoint", status, {"lanes": lanes, "wait_ms": wait_ms})
+
     def wait_status(self, predicate):
         until = monotonic() + 2
         while monotonic() < until:

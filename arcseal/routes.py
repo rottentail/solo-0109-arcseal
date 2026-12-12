@@ -1,7 +1,7 @@
 from urllib.parse import urlsplit
 
 from .errors import RequestError
-from .inputs import exact, integer, message, token
+from .inputs import exact, integer, lane_list, message, token
 from .policies import Settings
 from .query import number, parameters
 
@@ -45,6 +45,11 @@ def post(service, target, body):
         exact(body, "generation", "target")
         generation = integer(body["generation"], "generation", 1, MAX_ID)
         return 200, service.restore(generation, integer(body["target"], "target", 1, MAX_ID))
+    if path == "/arc/checkpoint":
+        exact(body, "lanes", "wait_ms")
+        names = lane_list(body["lanes"])
+        budget = integer(body["wait_ms"], "wait_ms", 0, 2_000)
+        return service.checkpoint(names, budget)
     name, action = lane_path(path)
     if action == "append":
         exact(body, "key", "text")

@@ -30,6 +30,8 @@ curl -sS 'http://127.0.0.1:8179/arc/lanes/ember/feed?after=0&limit=5'
 
 `GET /arc/status` 返回门代次、当前策略、在途和同步线程状态。`POST /arc/lanes/{lane}/gate` 接收 `{"epoch":1,"accepting":false}`，已接纳请求仍会自然收尾。`POST /arc/policy/preview` 和 `/publish` 使用相同请求体 `{"generation":1,"settings":{"group":8,"hold_ms":12,"pending_limit":64}}`。`POST /arc/policy/restore` 接收当前 `generation` 与曾存的 `target`，以新代次发布；保留最近 24 个代次。`GET /arc/flushes?after=0&limit=24` 为有界刷盘历史，结果带 `gap`、`first_retained` 和 `latest`。`GET /arc/proc` 返回进程实例、PID、时间和累计进程 I/O。
 
+`POST /arc/checkpoint` 承担换班截点，请求体 `{"lanes":["ember","quartz","silt"],"wait_ms":60}`：为每道钉住受理该次截点前已接纳写的签收截止位置，之后接纳的写位置更高、不扩大本次范围。全部到位返回 `200`，每道给出 `{"lane","state":"settled","position"}`；等待上限（0–2000 毫秒）内未到位的道整体返回 `202`，该道 `state` 为 `undecided` 且不含 `position`，已到位道仍给出各自截止位置。等待期间查签、读页与其他写入照常进行。
+
 成功签收会在打开原卷后继续可查。进程可观测状态和策略历史仅在一次运行中有效。介质异常时该道拒绝新写，接收方仍可读取进程已确认的数据。由于真实同步失败的最终磁盘状态可能不确定，回到原卷后用原键复核，保留原始介质证据。
 
 ## 运行验证与代表工况
