@@ -1,0 +1,15 @@
+{
+  "pid": 3169,
+  "instance": "0562b76e81fe4653ad52cf1ebd080363",
+  "uptime_ms": 2764,
+  "sample_ns": 173891630302730,
+  "io": {
+    "rchar": 2740222,
+    "wchar": 116784,
+    "syscr": 296,
+    "syscw": 97,
+    "read_bytes": 999424,
+    "write_bytes": 116764,
+    "cancelled_write_bytes": 0
+  }
+}

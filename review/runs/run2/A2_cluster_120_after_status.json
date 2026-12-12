@@ -1,0 +1,51 @@
+{
+  "process": {
+    "pid": 3169,
+    "instance": "0562b76e81fe4653ad52cf1ebd080363",
+    "uptime_ms": 2026
+  },
+  "policy": {
+    "generation": 2,
+    "settings": {
+      "group": 8,
+      "hold_ms": 120,
+      "pending_limit": 64
+    },
+    "restorable": [
+      1,
+      2
+    ]
+  },
+  "lanes": [
+    {
+      "lane": "ember",
+      "committed": 64,
+      "unsettled": 0,
+      "queued": 0,
+      "gate": "open",
+      "gate_epoch": 1,
+      "syncs": 16
+    },
+    {
+      "lane": "quartz",
+      "committed": 64,
+      "unsettled": 0,
+      "queued": 0,
+      "gate": "open",
+      "gate_epoch": 1,
+      "syncs": 16
+    },
+    {
+      "lane": "silt",
+      "committed": 64,
+      "unsettled": 0,
+      "queued": 0,
+      "gate": "open",
+      "gate_epoch": 1,
+      "syncs": 16
+    }
+  ],
+  "worker": {
+    "phase": "idle"
+  }
+}

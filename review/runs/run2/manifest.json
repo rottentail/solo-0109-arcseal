@@ -1,0 +1,272 @@
+{
+  "args": {
+    "port": "18181",
+    "volume": "/workspace/review/runs/run2_volume",
+    "out": "/workspace/review/runs/run2",
+    "new_hold": "40"
+  },
+  "runs": [
+    {
+      "tag": "A1_spread_120",
+      "shape": "spread",
+      "file": "A1_spread_120.json",
+      "policy_generation": 2,
+      "settings": {
+        "group": 8,
+        "hold_ms": 120,
+        "pending_limit": 64
+      },
+      "status_counts": {
+        "201": 96
+      },
+      "request_count": 96,
+      "flush_groups_in_traffic_output": 36,
+      "flush_groups_refetched": 36,
+      "process_instance": "0562b76e81fe4653ad52cf1ebd080363",
+      "pid": 3169
+    },
+    {
+      "tag": "A2_cluster_120",
+      "shape": "cluster",
+      "file": "A2_cluster_120.json",
+      "policy_generation": 2,
+      "settings": {
+        "group": 8,
+        "hold_ms": 120,
+        "pending_limit": 64
+      },
+      "status_counts": {
+        "201": 96
+      },
+      "request_count": 96,
+      "flush_groups_in_traffic_output": 12,
+      "flush_groups_refetched": 12,
+      "process_instance": "0562b76e81fe4653ad52cf1ebd080363",
+      "pid": 3169
+    },
+    {
+      "tag": "B1_spread_new",
+      "shape": "spread",
+      "file": "B1_spread_new.json",
+      "policy_generation": 3,
+      "settings": {
+        "group": 8,
+        "hold_ms": 40,
+        "pending_limit": 64
+      },
+      "status_counts": {
+        "201": 96
+      },
+      "request_count": 96,
+      "flush_groups_in_traffic_output": 36,
+      "flush_groups_refetched": 36,
+      "process_instance": "0562b76e81fe4653ad52cf1ebd080363",
+      "pid": 3169
+    },
+    {
+      "tag": "B2_cluster_new",
+      "shape": "cluster",
+      "file": "B2_cluster_new.json",
+      "policy_generation": 3,
+      "settings": {
+        "group": 8,
+        "hold_ms": 40,
+        "pending_limit": 64
+      },
+      "status_counts": {
+        "201": 96
+      },
+      "request_count": 96,
+      "flush_groups_in_traffic_output": 12,
+      "flush_groups_refetched": 12,
+      "process_instance": "0562b76e81fe4653ad52cf1ebd080363",
+      "pid": 3169
+    }
+  ],
+  "service": {
+    "announcement": "arcseal ready 18181",
+    "process": {
+      "pid": 3169,
+      "instance": "0562b76e81fe4653ad52cf1ebd080363",
+      "uptime_ms": 33
+    }
+  },
+  "baseline_policy": {
+    "preview": {
+      "current": {
+        "generation": 1,
+        "settings": {
+          "group": 8,
+          "hold_ms": 12,
+          "pending_limit": 64
+        },
+        "restorable": [
+          1
+        ]
+      },
+      "candidate": {
+        "group": 8,
+        "hold_ms": 120,
+        "pending_limit": 64
+      },
+      "lanes": [
+        {
+          "lane": "ember",
+          "committed": 0,
+          "unsettled": 0,
+          "queued": 0,
+          "gate": "open",
+          "gate_epoch": 1,
+          "syncs": 0
+        },
+        {
+          "lane": "quartz",
+          "committed": 0,
+          "unsettled": 0,
+          "queued": 0,
+          "gate": "open",
+          "gate_epoch": 1,
+          "syncs": 0
+        },
+        {
+          "lane": "silt",
+          "committed": 0,
+          "unsettled": 0,
+          "queued": 0,
+          "gate": "open",
+          "gate_epoch": 1,
+          "syncs": 0
+        }
+      ]
+    },
+    "published": {
+      "generation": 2,
+      "settings": {
+        "group": 8,
+        "hold_ms": 120,
+        "pending_limit": 64
+      },
+      "restorable": [
+        1,
+        2
+      ]
+    }
+  },
+  "gear_change": {
+    "preview": {
+      "current": {
+        "generation": 2,
+        "settings": {
+          "group": 8,
+          "hold_ms": 120,
+          "pending_limit": 64
+        },
+        "restorable": [
+          1,
+          2
+        ]
+      },
+      "candidate": {
+        "group": 8,
+        "hold_ms": 40,
+        "pending_limit": 64
+      },
+      "lanes": [
+        {
+          "lane": "ember",
+          "committed": 64,
+          "unsettled": 0,
+          "queued": 0,
+          "gate": "open",
+          "gate_epoch": 1,
+          "syncs": 16
+        },
+        {
+          "lane": "quartz",
+          "committed": 64,
+          "unsettled": 0,
+          "queued": 0,
+          "gate": "open",
+          "gate_epoch": 1,
+          "syncs": 16
+        },
+        {
+          "lane": "silt",
+          "committed": 64,
+          "unsettled": 0,
+          "queued": 0,
+          "gate": "open",
+          "gate_epoch": 1,
+          "syncs": 16
+        }
+      ]
+    },
+    "published": {
+      "generation": 3,
+      "settings": {
+        "group": 8,
+        "hold_ms": 40,
+        "pending_limit": 64
+      },
+      "restorable": [
+        1,
+        2,
+        3
+      ]
+    }
+  },
+  "final_status": {
+    "process": {
+      "pid": 3169,
+      "instance": "0562b76e81fe4653ad52cf1ebd080363",
+      "uptime_ms": 2768
+    },
+    "policy": {
+      "generation": 3,
+      "settings": {
+        "group": 8,
+        "hold_ms": 40,
+        "pending_limit": 64
+      },
+      "restorable": [
+        1,
+        2,
+        3
+      ]
+    },
+    "lanes": [
+      {
+        "lane": "ember",
+        "committed": 128,
+        "unsettled": 0,
+        "queued": 0,
+        "gate": "open",
+        "gate_epoch": 1,
+        "syncs": 32
+      },
+      {
+        "lane": "quartz",
+        "committed": 128,
+        "unsettled": 0,
+        "queued": 0,
+        "gate": "open",
+        "gate_epoch": 1,
+        "syncs": 32
+      },
+      {
+        "lane": "silt",
+        "committed": 128,
+        "unsettled": 0,
+        "queued": 0,
+        "gate": "open",
+        "gate_epoch": 1,
+        "syncs": 32
+      }
+    ],
+    "worker": {
+      "phase": "idle"
+    }
+  },
+  "process_identity_constant": true,
+  "server_exit_code": 0
+}
