@@ -29,6 +29,9 @@ def get(service, target):
         after = number(query, "after", 0, 0, MAX_ID)
         limit = number(query, "limit", 16, 1, 128)
         return 200, service.feed(name, after, limit)
+    if action == "stream":
+        query = parameters(target.query, ("after",))
+        return name, number(query, "after", 0, 0, MAX_ID)
     raise RequestError(404, "unknown_route")
 
 

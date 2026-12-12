@@ -71,5 +71,6 @@ class CommitWorker:
                 self.journal.add(window, items, positions, written, sync_ms, ok)
                 self.window = None
                 self.phase = "idle"
+                self.condition.notify_all()
                 for item in done:
                     item.done.set()
