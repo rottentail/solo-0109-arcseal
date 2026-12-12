@@ -70,4 +70,47 @@ export function bindIntake(refresh) {
       info('write-result', error.message, true);
     }
   });
+  get('batch-submit').addEventListener('click', async () => {
+    const lanes = [...document.querySelectorAll('input[name="batch-lane"]:checked')].map(input => input.value);
+    if (!lanes.length) {
+      info('write-result', '整单至少选择一道', true);
+      return;
+    }
+    const button = get('batch-submit');
+    button.disabled = true;
+    const submitKey = get('submit-key').value;
+    const body = {
+      submit_key: submitKey,
+      lanes: lanes.map(lane => ({lane, key: get('key').value, text: get('text').value})),
+    };
+    info('write-result', '正在整单接纳并等待各道签收');
+    try {
+      const {status, data} = await request('/submit', body);
+      info('write-result', describeBatch(status, data));
+      await refresh();
+    } catch (error) {
+      info('write-result', error.message, true);
+    } finally {
+      button.disabled = false;
+    }
+  });
+  get('batch-lookup').addEventListener('click', async () => {
+    try {
+      const {status, data} = await request(`/submit/${encodeURIComponent(get('submit-key').value)}`);
+      info('write-result', describeBatch(status, data));
+    } catch (error) {
+      info('write-result', error.message, true);
+    }
+  });
+}
+
+function describeBatch(status, data) {
+  const headline = `整单 ${data.submit_key} · ${status === 202 ? '待处理' : data.state} · ${data.accepted ? '已整单接纳' : '未整单接纳'}`;
+  const lanes = data.lanes.map(row => {
+    if (row.state === 'confirmed') {
+      return `${row.lane} #${row.receipt.position}`;
+    }
+    return `${row.lane} ${row.state === 'uncertain' ? '结果未定' : '等待中'}`;
+  }).join('；');
+  return `${headline} · ${lanes}`;
 }

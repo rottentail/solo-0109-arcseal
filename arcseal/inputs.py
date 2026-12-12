@@ -33,3 +33,20 @@ def message(value):
     if size > 2 * 1024:
         raise RequestError(400, "invalid_text")
     return value
+
+
+def batch_items(value, lanes):
+    if not isinstance(value, list) or not 1 <= len(value) <= len(lanes):
+        raise RequestError(400, "invalid_entries")
+    items = []
+    seen_lanes = set()
+    for raw in value:
+        exact(raw, "lane", "key", "text")
+        lane = token(raw["lane"])
+        if lane not in lanes:
+            raise RequestError(404, "unknown_lane")
+        if lane in seen_lanes:
+            raise RequestError(400, "batch_duplicate_lane")
+        seen_lanes.add(lane)
+        items.append({"lane": lane, "key": token(raw["key"]), "text": message(raw["text"])})
+    return items

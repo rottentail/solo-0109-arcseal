@@ -5,12 +5,13 @@ from .settle import confirmed, uncertain
 
 
 class CommitWorker:
-    def __init__(self, condition, lanes, policy, volume, journal):
+    def __init__(self, condition, lanes, policy, volume, journal, registry=None):
         self.condition = condition
         self.lanes = lanes
         self.policy = policy
         self.volume = volume
         self.journal = journal
+        self.registry = registry
         self.turns = LaneTurn(lanes)
         self.window = None
         self.phase = "idle"
@@ -63,10 +64,10 @@ class CommitWorker:
                 written, sync_ms, ok = None, None, False
             with self.condition:
                 if ok:
-                    confirmed(lane, items, records)
+                    confirmed(lane, items, records, self.registry, self.condition)
                     done = items
                 else:
-                    done = uncertain(lane, items)
+                    done = uncertain(lane, items, self.registry, self.condition)
                 positions = [record.position for record in records] if ok else []
                 self.journal.add(window, items, positions, written, sync_ms, ok)
                 self.window = None

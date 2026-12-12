@@ -68,6 +68,8 @@ class Handler(BaseHTTPRequestHandler):
                     status, data = routes.post(self.server.service, target, self.read_body())
             except RequestError as exc:
                 status, data = exc.status, {"error": exc.code}
+                if exc.extra:
+                    data.update(exc.extra)
             self.send_bytes(status, "application/json", json.dumps(data, ensure_ascii=False).encode("utf-8"))
         except (BrokenPipeError, ConnectionResetError, TimeoutError):
             # Client departure does not cancel a write already admitted.

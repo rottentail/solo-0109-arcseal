@@ -1,7 +1,7 @@
 from urllib.parse import urlsplit
 
 from .errors import RequestError
-from .inputs import exact, integer, message, token
+from .inputs import batch_items, exact, integer, message, token
 from .policies import Settings
 from .query import number, parameters
 
@@ -20,6 +20,10 @@ def get(service, target):
         after = number(query, "after", 0, 0, MAX_ID)
         limit = number(query, "limit", 24, 1, 256)
         return 200, service.flushes(after, limit)
+    if target.path.startswith("/arc/submit/"):
+        parameters(target.query, ())
+        submit_key = token(target.path.removeprefix("/arc/submit/"))
+        return service.submission(submit_key)
     name, action = lane_path(target.path)
     if action == "receipt":
         query = parameters(target.query, ("key",))
@@ -35,6 +39,11 @@ def get(service, target):
 def post(service, target, body):
     parameters(target.query, ())
     path = target.path
+    if path == "/arc/submit":
+        exact(body, "submit_key", "lanes")
+        submit_key = token(body["submit_key"])
+        items = batch_items(body["lanes"], service.lanes)
+        return service.submit(submit_key, items)
     if path in ("/arc/policy/preview", "/arc/policy/publish"):
         exact(body, "generation", "settings")
         generation = integer(body["generation"], "generation", 1, MAX_ID)

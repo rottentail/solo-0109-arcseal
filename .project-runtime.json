@@ -59,6 +59,14 @@
     {
       "workflow_id": "web",
       "command": "python3 examples/walkthrough.py web"
+    },
+    {
+      "workflow_id": "batch",
+      "command": "python3 examples/walkthrough.py batch"
+    },
+    {
+      "workflow_id": "batch_uncertain",
+      "command": "python3 examples/walkthrough.py batch_uncertain"
     }
   ]
 }

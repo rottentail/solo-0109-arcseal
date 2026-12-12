@@ -13,4 +13,11 @@
 
 ## 接口与验证
 
-`/arc/status`、`/arc/proc`、`/arc/flushes` 提供状态和观测；`/arc/lanes/{lane}/append`、`/receipt`、`/feed`、`/gate` 承担日常写道操作；`/arc/policy/preview`、`/publish`、`/restore` 承担现场调档。根路径打开使用同一接口的签收工作面。默认提供 `ember`、`quartz` 与 `silt` 三道。通过 `examples/walkthrough.py` 从真实 HTTP 操作验证上述行为，自动化测试留待后续。
+`/arc/status`、`/arc/proc`、`/arc/flushes` 提供状态和观测；`/arc/lanes/{lane}/append`、`/receipt`、`/feed`、`/gate` 承担日常写道操作；`/arc/submit`、`/arc/submit/{submit_key}` 承担一次提交多道的整单操作；`/arc/policy/preview`、`/publish`、`/restore` 承担现场调档。根路径打开使用同一接口的签收工作面。默认提供 `ember`、`quartz` 与 `silt` 三道。通过 `examples/walkthrough.py` 从真实 HTTP 操作验证上述行为，自动化测试留待后续。
+
+## 整单语义
+
+- `POST /arc/submit` 接收 `{"submit_key":...,"lanes":[{"lane","key","text"},...]}`，一单一至三道且同道不重复。服务端在同一观察中先校验全部条目再占任何额度：任一道停接、满额、键在途或冲突时整体拒绝，错误附 `rejected` 明细，所有道都不新占额度，被拒键不会出现在确认页。明确拒绝即时返回。
+- 整单被接纳时，每道仍以自己的持久组确认给签收；响应含 `accepted`、整单 `state`（`pending`/`confirmed`/`uncertain`）和各道最后状态。已在册的同键同文条目以原签收计入，不重复占额。
+- 接纳失败（如 `429`）与接纳后某道结果未定（`503 confirmation_uncertain`）分开：后者整单曾被接纳，已持久化道的签收仍随响应给出，故障道标记 `uncertain` 并停接，客户端用原单号复核。
+- 客户端只拿到部分结果时，用原单（同 `submit_key` 与同条目）重投：已签条目保持原键、原位置，新条目补取其余结果；同单号配不同内容返回 `409 batch_replay_conflict`。`GET /arc/submit/{submit_key}` 按单号查整单状态，待处理为 `202`，未见单号为 `404`。整单登记表只在当前进程有效，重启后分道持久签收仍可按各道键查得。

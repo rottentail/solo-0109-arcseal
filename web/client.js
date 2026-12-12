@@ -6,6 +6,9 @@ const errors = {
   confirmation_uncertain: '持久结果未定，请保留原键并复核', invalid_text: '事件须为 1 字节至 2 KiB',
   invalid_pending_limit: '每道在途上限须不小于每组上限', volume_record_cap: '该道达到记录上限',
   faulted_gate: '该道需要离线复核介质', confirmation_pending: '确认仍未完成，可继续查签',
+  batch_duplicate_lane: '同一整单内写道不能重复', batch_duplicate_key: '同一整单内幂等键不能重复',
+  batch_replay_conflict: '原单号已用于不同整单，请核对后重试', unknown_submission: '未找到该整单号',
+  invalid_entries: '整单条目须为一至三道的非空数组',
 };
 
 export async function request(path, body) {

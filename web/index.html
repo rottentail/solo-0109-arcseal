@@ -24,8 +24,17 @@
       <div class="section-heading"><h2 id="submit-title">提交与查签</h2><label>当前写道<select id="lane" aria-label="当前写道"></select></label></div>
       <form id="write" class="stack">
         <label>幂等键<input id="key" value="build-301" required maxlength="64" pattern="[a-zA-Z0-9][a-zA-Z0-9._\-]{0,63}"></label>
+        <label>整单号<input id="submit-key" value="order-301" required maxlength="64" pattern="[a-zA-Z0-9][a-zA-Z0-9._\-]{0,63}"></label>
         <label>事件内容<textarea id="text" rows="3" required>构建节点完成分片校验</textarea></label>
-        <div class="actions"><button type="submit">追加并等待签收</button><button type="button" class="secondary" id="lookup">按键查签</button></div>
+        <fieldset class="batch-lanes"><legend>整单写道</legend>
+          <label><input type="checkbox" name="batch-lane" value="ember" checked> ember</label>
+          <label><input type="checkbox" name="batch-lane" value="quartz" checked> quartz</label>
+          <label><input type="checkbox" name="batch-lane" value="silt"> silt</label>
+        </fieldset>
+        <div class="actions"><button type="submit">追加并等待签收</button>
+          <button type="button" class="secondary" id="batch-submit">整单提交多道</button>
+          <button type="button" class="secondary" id="lookup">按键查签</button>
+          <button type="button" class="secondary" id="batch-lookup">按单号查询</button></div>
       </form>
       <p class="result" id="write-result" role="status">等候提交</p>
     </section>

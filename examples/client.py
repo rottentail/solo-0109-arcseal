@@ -38,6 +38,13 @@ class Client:
     def append(self, lane, key, text="arcseal 示例记录", status=201):
         return self.expect(f"/arc/lanes/{lane}/append", status, {"key": key, "text": text})
 
+    def submit(self, submit_key, entries, status=201):
+        body = {"submit_key": submit_key, "lanes": entries}
+        return self.expect("/arc/submit", status, body)
+
+    def submission(self, submit_key, status=200):
+        return self.expect(f"/arc/submit/{submit_key}", status)
+
     def feed(self, lane, after=0, limit=128):
         return self.expect(f"/arc/lanes/{lane}/feed?after={after}&limit={limit}")
 
