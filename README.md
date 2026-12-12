@@ -39,6 +39,18 @@ python3 -m compileall -q arcseal examples
 python3 examples/walkthrough.py all
 python3 examples/traffic.py --waves 12 --width 8 --shape spread
 python3 examples/traffic.py --waves 12 --width 8 --shape cluster
+python3 examples/prerelease.py all
 ```
 
 工作流验证临时使用新卷和随机端口。`traffic.py` 使用当前 HTTP 服务与唯一键，打印每个请求的时间、状态和签收，同时采集刷盘记录及前后进程样本。`spread` 在一波内打散写道，`cluster` 把一波送到同一道并逐波轮转。并行比较应保留原始客户端输出，确认实例标识和历史窗口覆盖。自动化测试延后建设。
+
+## 发布前核验
+
+`prerelease.py` 用合成键在同一次运行里重叠执行换档、停接与他道追加领页，判定追加、停接、换档、领页是否真正重叠：
+
+- `overlap` 让 `ember` 在旧策略下持有一组待确认请求，在线换档并停接 `ember`，同时向 `quartz` 追加并领页。核验逐项对客户端收到的签收、续页链和刷盘覆盖，并独立证明旧组跨过控制动作确认、新组按新档位确认、前后是同一进程实例。
+- `control` 顺序执行同样动作。即使没有丢行，核验也必须明确判为未覆盖重叠场景。
+- `fault` 往对照证据注入一个重复领取位置和一处页间缺口，核验须指出是哪条道、哪个位置。
+- `check <evidence.json>` 复核已存证据；各演练部分支持 `--save` 留存原始证据。
+
+每次运行提交不超过 32 条，含临时进程起落与退出在 20 秒内完成；任一部分未达预期即以非零码退出。
